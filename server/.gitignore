@@ -43,3 +43,5 @@ temp/
 
 # Private keys
 *.pem
+/src/generated/prisma
+/generated/prisma
