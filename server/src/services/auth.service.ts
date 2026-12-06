@@ -1,43 +1,35 @@
 import { prisma } from "../config/db.js";
-import { hashPassword } from "../shared/password.js";
-import bcrypt from "bcryptjs"
 import { AppError } from "../errors/AppError.js";
+import { hashPassword } from "../shared/password.js";
 import type { RegisterInput } from "../validators/auth.validator.js";
 
-export async function registerUser(email:String,password:string):Promise<void>{
 
-    if(!email || !password){
+export async function registerUser(input: RegisterInput):Promise<void>{
+
+    if(!input.email || !input.password){
         throw new AppError(400,"Email or Password is not present.")
     }
 
-    const normalizeEmail=email.toLowerCase().trim();
+    const normalizeEmail=input.email.toLowerCase().trim();
 
-    const exsistingUser=await prisma.user.findUnique({
+    const existingUser=await prisma.user.findUnique({
         where:{
             email:normalizeEmail
         },
     })
 
-    if(exsistingUser){
+    if(existingUser){
         throw new AppError(409,"Email Already Present")
     }
 
-    const passwordhash=await bcrypt.hash(password,10)
+    const passwordHash=await hashPassword(input.password);
 
-    const user = await prisma.user.create({
+    await prisma.user.create({
     data: {
-      name: name,
+      name: input.name,
       email: normalizeEmail,
-      passwordhash,
+      passwordHash,
     },
   });
 
-  return {
-    id: user.id,
-    name: user.name,
-    email: user.email,
-    createdAt: user.createdAt,
-  };
-
 }
-
