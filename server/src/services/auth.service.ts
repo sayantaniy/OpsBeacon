@@ -4,7 +4,7 @@ import { AppError } from "../errors/AppError.js";
 import { hashPassword } from "../shared/password.js";
 import type { RegisterInput } from "../validators/auth.validator.js";
 import { signAccessToken } from "../config/jwt.js";
-
+import {OAuth2Client} from 'google-auth-library'
 
 export async function registerUser(input: RegisterInput):Promise<void>{
 
@@ -66,5 +66,26 @@ export async function loginUser(email:String,password:string):Promise<{accessTok
     })
 
     return {accessToken}
+
+}
+
+function getGoogleClient(){
+    const clientId=process.env.GOOGLE_CLIENT_ID;
+    const clientSecret=process.env.GOOGLE_CLIENT_SECRET;
+    const redirectUri=process.env.GOOGLE_REDIRECT_URI;
+
+    if(!clientId || !clientSecret || !redirectUri){
+        throw new AppError(500,"Google OAuth Client is not configured properly.")
+    }
+
+    return new OAuth2Client({
+
+        clientId,
+        clientSecret,
+        redirectUri
+
+    })
+
+    
 
 }
