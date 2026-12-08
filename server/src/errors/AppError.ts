@@ -1,5 +1,5 @@
 export class AppError extends Error{
-    statusCode:Number;
+    statusCode:number;
 
     constructor(statusCode:number,message:string){
         super(message)

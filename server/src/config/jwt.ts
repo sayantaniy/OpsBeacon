@@ -1,14 +1,16 @@
-import { env } from "../config/env";
-import { AppError } from "../errors/AppError";
-import type { TokenPayload } from "../types/user";
+import {env} from "./env.js";
+import { AppError } from "../errors/AppError.js";
 import Jwt from "jsonwebtoken";
 import type { SignOptions } from "jsonwebtoken";
 
-
+export type TokenPayload = {
+    userId: string,
+    email: string
+};
 
 export function signAccessToken(payload: TokenPayload): string {
     const options:SignOptions={
-        expiresIn:env.jwrAccessExpiresIn as SignOptions['expiresIn']
+        expiresIn: env.jwtAccessExpiresIn as NonNullable<SignOptions["expiresIn"]>
     }
 
     return Jwt.sign(payload,env.jwtAccessSecret,options)

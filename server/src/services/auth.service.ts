@@ -49,11 +49,11 @@ export async function loginUser(email:String,password:string):Promise<{accessTok
         },
     })
     
-    if(!existingUser?.password_hash){
+    if(!existingUser?.passwordHash){
         throw new AppError(401,"Invalid Credentials")
     }
 
-    const isPasswordValid=await bcrypt.compare(password,existingUser.password_hash)
+    const isPasswordValid=await bcrypt.compare(password,existingUser.passwordHash)
 
     if(!isPasswordValid){
         throw new AppError(401,"Invalid Credentials")
@@ -61,9 +61,8 @@ export async function loginUser(email:String,password:string):Promise<{accessTok
 
     
     const accessToken=signAccessToken({
-        userId:existingUser.id,
+        userId:String(existingUser.id),
         email:existingUser.email,
-        role:existingUser.role
     })
 
     return {accessToken}

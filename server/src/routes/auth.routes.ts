@@ -1,15 +1,21 @@
 import { Router } from "express";
 import { loginUser, registerUser } from "../services/auth.service.js";
+import { registerSchema } from "../validators/auth.validator.js";
 
 const authRouter = Router();
 
 authRouter.post("/register",async(req,res,next)=>{
     try {
-        const {email,password}=req.body;
+        const parsed = registerSchema.safeParse(req.body);
+        if (!parsed.success) {
+            res.status(400).json({
+                success: false,
+                error: parsed.error.issues[0]?.message ?? "Invalid registration data",
+            });
+            return;
+        }
 
-        //not writing service logic here
-        //service logic->servicefile
-        await registerUser();
+        await registerUser(parsed.data);
 
         res.status(201).json({
             service:true,
@@ -37,3 +43,5 @@ authRouter.post("/login",async(req,res,next)=>{
     }
 
 })
+
+export default authRouter;

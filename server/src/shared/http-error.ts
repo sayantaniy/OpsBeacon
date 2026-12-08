@@ -2,6 +2,7 @@
 import type {
   ErrorRequestHandler,
 } from "express";
+import { AppError } from "../errors/AppError.js";
 
 export const errorHandler: ErrorRequestHandler = (
   error,
@@ -15,8 +16,13 @@ export const errorHandler: ErrorRequestHandler = (
     return;
   }
 
-  res.status(500).json({
+  const statusCode = error instanceof AppError ? error.statusCode : 500;
+  const message = error instanceof AppError
+    ? error.message
+    : "An unexpected server error occurred.";
+
+  res.status(statusCode).json({
     success: false,
-    error: "An unexpected server error occurred.",
+    error: message,
   });
 };

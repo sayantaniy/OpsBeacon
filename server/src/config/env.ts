@@ -15,6 +15,8 @@ export const env = {
   nodeEnv: process.env.NODE_ENV || "development",
   port: Number(process.env.PORT || 5001),
   clientUrl: process.env.CLIENT_URL || "http://localhost:3000",
+  jwtAccessSecret: requiredEnv("JWT_ACCESS_SECRET"),
+  jwtAccessExpiresIn: process.env.JWT_ACCESS_EXPIRES_IN || "15m",
 
   github: {
     appId: requiredEnv("GITHUB_APP_ID"),
