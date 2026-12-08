@@ -1,4 +1,46 @@
 # Ops Beacon
+
+## Frontend API Integration
+
+Use the backend URL as the API base URL. With the current local configuration, this is `http://localhost:8000`; otherwise, use the value configured by `PORT`. The API accepts JSON request bodies. Set `Content-Type: application/json` for POST requests.
+
+| Method | Endpoint | Purpose | Success response |
+|---|---|---|---|
+| `GET` | `/` | Check that the backend is running. | HTTP `200`; `{ "message": "Ops Beacon API is running!" }` |
+| `GET` | `/api/health` | Check backend health. | HTTP `200`; `{ "success": true, "status": "ok", "service": "backend" }` |
+| `POST` | `/api/auth/register` | Register with a name, email, and password. | HTTP `201`; `{ "service": true, "message": "Registration successfull.Please Login to continue." }` |
+| `POST` | `/api/auth/login` | Log in with email and password. | HTTP `200`; `{ "success": true, "data": { "accessToken": "..." } }` |
+| `GET` | `/api/github/repositories` | Get repositories available to the configured GitHub App installation. | HTTP `200`; `{ "success": true, "data": { "total_count": 0, "repositories": [] } }` |
+
+### Register
+
+Send `POST /api/auth/register` with:
+
+```json
+{
+  "name": "Example User",
+  "email": "user@example.com",
+  "password": "a-strong-password"
+}
+```
+
+The name must be 2–80 characters, the email must be valid, and the password must be 8–72 characters. Invalid input returns HTTP `400`; an already registered email returns HTTP `409`.
+
+### Log in
+
+Send `POST /api/auth/login` with:
+
+```json
+{
+  "email": "user@example.com",
+  "password": "a-strong-password"
+}
+```
+
+On success, the response contains an access token. The frontend can send it on requests as `Authorization: Bearer <accessToken>` when an endpoint requires authentication. The authentication middleware exists, but **no current API route uses it yet**; the GitHub repositories endpoint currently does not require a user access token.
+
+The frontend origin allowed by CORS is configured with `CLIENT_URL` (defaults to `http://localhost:3000`). Do not put database credentials, JWT secrets, or GitHub private keys in frontend code.
+
 ## Project Documentation 
 **Project:** Ops Beacon – Unified Deployment & Monitoring Platform  
 **Phase:** 1 – GitHub App Integration and Backend Setup  
