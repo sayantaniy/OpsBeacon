@@ -6,6 +6,8 @@ import type { RegisterInput } from "../validators/auth.validator.js";
 import { signAccessToken } from "../config/jwt.js";
 import {OAuth2Client} from 'google-auth-library'
 import type { NextFunction, Request, Response } from "express";
+import { env } from "../config/env.js";
+import { randomBytes } from "node:crypto";
 
 export async function registerUser(input: RegisterInput):Promise<void>{
 
@@ -71,24 +73,11 @@ export async function loginUser(email:String,password:string):Promise<{accessTok
 }
 
 function getGoogleClient(){
-    const clientId=process.env.GOOGLE_CLIENT_ID;
-    const clientSecret=process.env.GOOGLE_CLIENT_SECRET;
-    const redirectUri=process.env.GOOGLE_REDIRECT_URI;
-
-    if(!clientId || !clientSecret || !redirectUri){
-        throw new AppError(500,"Google OAuth Client is not configured properly.")
-    }
-
     return new OAuth2Client({
-
-        clientId,
-        clientSecret,
-        redirectUri
-
+        clientId: env.google.clientId,
+        clientSecret: env.google.clientSecret,
+        redirectUri: env.google.redirectUri,
     })
-
-
-
 }
 
 export async function googleAuthStartHandler(
@@ -108,6 +97,92 @@ export async function googleAuthStartHandler(
         res.redirect(url);
     } catch (error) {
         next(error);
+    }
+}
+
+export async function googleAuthCallbackHandler(
+    req: Request,
+    res: Response,
+    next: NextFunction,
+): Promise<void> {
+    const code=req.query.code as string | undefined;
+
+    if(!code){
+        next(new AppError(400,"Authorization code is missing in the request."))
+        return;
+    }
+
+    try{
+        const client=getGoogleClient();
+
+        const {tokens} = await client.getToken(code);
+
+        if(!tokens.id_token){
+            next(new AppError(400,"ID Token is missing in the response from Google."))
+            return;
+        }
+
+        //vertify krega id token and read the user info from it
+        const ticket=await client.verifyIdToken({
+            idToken:tokens.id_token,
+            audience:env.google.clientId as string
+        })
+
+        const payload=ticket.getPayload();
+
+        const email=payload?.email;
+        const emailVerified=payload?.email_verified;
+
+        if(!email || !emailVerified){
+            next(new AppError(400,"Email is not verified by Google."))
+            return;
+        }
+
+        const normalizedEmail=email.toLowerCase().trim();
+
+        let user=await prisma.user.findUnique({
+            where:{
+                email:normalizedEmail
+            }
+        })
+        
+        if(!user){
+            // Create new user
+            const randomPassword=randomBytes(16).toString('hex');
+            const passwordHash=await hashPassword(randomPassword);
+
+            user=await prisma.user.create({
+                data:{
+                    email:normalizedEmail,
+                    passwordHash,
+                    isEmailVerified:true,
+                    twoFactorEnabled:false,
+                }
+            })
+
+            const accessToken = signAccessToken({
+                userId: String(user.id),
+                email: user.email,
+            });
+
+            // const refreshToken
+
+            
+        } else{
+            if(!user.isEmailVerified){
+                
+                await prisma.user.update({
+                    where: { id: user.id },
+                    data: { isEmailVerified: true },
+                });
+            }
+        }
+        
+
+
+
+    } catch (error) {
+        next(error)
     }
 }
 

@@ -18,6 +18,12 @@ export const env = {
   jwtAccessSecret: requiredEnv("JWT_ACCESS_SECRET"),
   jwtAccessExpiresIn: process.env.JWT_ACCESS_EXPIRES_IN || "15m",
 
+  google: {
+    clientId: requiredEnv("GOOGLE_CLIENT_ID"),
+    clientSecret: requiredEnv("GOOGLE_CLIENT_SECRET"),
+    redirectUri: requiredEnv("GOOGLE_REDIRECT_URI"),
+  },
+
   github: {
     appId: requiredEnv("GITHUB_APP_ID"),
     installationId: Number(
