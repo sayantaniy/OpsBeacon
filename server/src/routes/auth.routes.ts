@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { loginUser, registerUser } from "../services/auth.service.js";
+import { googleAuthStartHandler, loginUser, registerUser } from "../services/auth.service.js";
 import { registerSchema } from "../validators/auth.validator.js";
 
 const authRouter = Router();
@@ -43,5 +43,7 @@ authRouter.post("/login",async(req,res,next)=>{
     }
 
 })
+
+authRouter.get("/google", googleAuthStartHandler);
 
 export default authRouter;

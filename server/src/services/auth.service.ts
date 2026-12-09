@@ -5,6 +5,7 @@ import { hashPassword } from "../shared/password.js";
 import type { RegisterInput } from "../validators/auth.validator.js";
 import { signAccessToken } from "../config/jwt.js";
 import {OAuth2Client} from 'google-auth-library'
+import type { NextFunction, Request, Response } from "express";
 
 export async function registerUser(input: RegisterInput):Promise<void>{
 
@@ -86,6 +87,30 @@ function getGoogleClient(){
 
     })
 
-    
+
 
 }
+
+export async function googleAuthStartHandler(
+    _req: Request,
+    res: Response,
+    next: NextFunction,
+): Promise<void> {
+    try {
+        const client = getGoogleClient();
+
+        const url = client.generateAuthUrl({
+            access_type: 'offline',
+            prompt: 'consent',
+            scope: ['openid', 'email', 'profile'],
+        });
+
+        res.redirect(url);
+    } catch (error) {
+        next(error);
+    }
+}
+
+
+
+// Get user by particular id
