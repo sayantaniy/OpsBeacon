@@ -5,15 +5,29 @@ import { hashPassword } from "../shared/password.js";
 import type { RegisterInput } from "../validators/auth.validator.js";
 import { signAccessToken } from "../config/jwt.js";
 import {OAuth2Client} from 'google-auth-library'
+import { Octokit } from "@octokit/rest";
 import type { NextFunction, Request, Response } from "express";
 import { env } from "../config/env.js";
 import { randomBytes, timingSafeEqual } from "node:crypto";
+import { z } from "zod";
 
 const GOOGLE_STATE_COOKIE = "opsbeacon_google_state";
 const GOOGLE_NONCE_COOKIE = "opsbeacon_google_nonce";
 const GOOGLE_OAUTH_COOKIE_TTL_MS = 10 * 60 * 1000;
+const GITHUB_STATE_COOKIE = "opsbeacon_github_state";
+const GITHUB_OAUTH_COOKIE_TTL_MS = 10 * 60 * 1000;
+const githubTokenResponseSchema = z.object({
+    access_token: z.string().min(1),
+});
 
 const googleOAuthCookieOptions = {
+    httpOnly: true,
+    secure: env.nodeEnv === "production",
+    sameSite: "lax" as const,
+    path: "/api/auth",
+};
+
+const githubOAuthCookieOptions = {
     httpOnly: true,
     secure: env.nodeEnv === "production",
     sameSite: "lax" as const,
@@ -36,6 +50,19 @@ function secretsMatch(left: string, right: string): boolean {
 
     return leftBuffer.length === rightBuffer.length &&
         timingSafeEqual(leftBuffer, rightBuffer);
+}
+
+function getErrorStatus(error: unknown): number | undefined {
+    if (
+        typeof error === "object" &&
+        error !== null &&
+        "status" in error &&
+        typeof error.status === "number"
+    ) {
+        return error.status;
+    }
+
+    return undefined;
 }
 
 export async function registerUser(input: RegisterInput):Promise<void>{
@@ -169,6 +196,65 @@ async function findOrCreateGoogleUser(
     });
 }
 
+async function findOrCreateGitHubUser(
+    githubId: string,
+    email: string,
+    name: string,
+) {
+    const githubUser = await prisma.user.findUnique({
+        where: { githubId },
+    });
+
+    if (githubUser) {
+        const updateData: { isEmailVerified?: boolean; name?: string } = {};
+
+        if (!githubUser.isEmailVerified) {
+            updateData.isEmailVerified = true;
+        }
+        if (!githubUser.name) {
+            updateData.name = name;
+        }
+
+        if (Object.keys(updateData).length > 0) {
+            return prisma.user.update({
+                where: { id: githubUser.id },
+                data: updateData,
+            });
+        }
+
+        return githubUser;
+    }
+
+    const emailUser = await prisma.user.findUnique({
+        where: { email },
+    });
+
+    if (emailUser) {
+        if (emailUser.githubId && emailUser.githubId !== githubId) {
+            throw new AppError(409, "This email is linked to another GitHub account.");
+        }
+
+        return prisma.user.update({
+            where: { id: emailUser.id },
+            data: {
+                githubId,
+                isEmailVerified: true,
+                ...(!emailUser.name ? { name } : {}),
+            },
+        });
+    }
+
+    return prisma.user.create({
+        data: {
+            name,
+            email,
+            passwordHash: null,
+            githubId,
+            isEmailVerified: true,
+        },
+    });
+}
+
 export async function googleAuthStartHandler(
     _req: Request,
     res: Response,
@@ -196,6 +282,153 @@ export async function googleAuthStartHandler(
         });
 
         res.redirect(url);
+    } catch (error) {
+        next(error);
+    }
+}
+
+export async function githubAuthStartHandler(
+    _req: Request,
+    res: Response,
+    next: NextFunction,
+): Promise<void> {
+    try {
+        const clientId = env.githubOAuth.clientId;
+        const redirectUri = env.githubOAuth.redirectUri;
+
+        if (!clientId || !redirectUri) {
+            throw new AppError(
+                500,
+                "GitHub OAuth client ID and redirect URI must be configured.",
+            );
+        }
+
+        const state = randomBytes(32).toString("base64url");
+        res.cookie(GITHUB_STATE_COOKIE, state, {
+            ...githubOAuthCookieOptions,
+            maxAge: GITHUB_OAUTH_COOKIE_TTL_MS,
+        });
+
+        const authorizationUrl = new URL(
+            "https://github.com/login/oauth/authorize",
+        );
+        authorizationUrl.searchParams.set("client_id", clientId);
+        authorizationUrl.searchParams.set("redirect_uri", redirectUri);
+        authorizationUrl.searchParams.set("state", state);
+
+        res.redirect(authorizationUrl.toString());
+    } catch (error) {
+        next(error);
+    }
+}
+
+export async function githubAuthCallbackHandler(
+    req: Request,
+    res: Response,
+    next: NextFunction,
+): Promise<void> {
+    const code = typeof req.query.code === "string" ? req.query.code : undefined;
+    const state = typeof req.query.state === "string" ? req.query.state : undefined;
+    const expectedState = readCookie(req, GITHUB_STATE_COOKIE);
+
+    res.clearCookie(GITHUB_STATE_COOKIE, githubOAuthCookieOptions);
+
+    try {
+        if (typeof req.query.error === "string") {
+            throw new AppError(401, "GitHub sign-in was cancelled or failed.");
+        }
+
+        if (!code) {
+            throw new AppError(400, "GitHub authorization code is missing.");
+        }
+
+        if (!state || !expectedState || !secretsMatch(state, expectedState)) {
+            throw new AppError(401, "Invalid or expired GitHub sign-in state.");
+        }
+
+        const { clientId, clientSecret, redirectUri } = env.githubOAuth;
+        if (!clientId || !clientSecret || !redirectUri) {
+            throw new AppError(
+                500,
+                "GitHub OAuth client ID, client secret, and redirect URI must be configured.",
+            );
+        }
+
+        const tokenResponse = await fetch(
+            "https://github.com/login/oauth/access_token",
+            {
+                method: "POST",
+                headers: {
+                    Accept: "application/json",
+                    "Content-Type": "application/json",
+                },
+                body: JSON.stringify({
+                    client_id: clientId,
+                    client_secret: clientSecret,
+                    code,
+                    redirect_uri: redirectUri,
+                }),
+            },
+        );
+
+        if (!tokenResponse.ok) {
+            throw new AppError(502, "GitHub token exchange failed.");
+        }
+
+        const tokenResult = githubTokenResponseSchema.safeParse(
+            await tokenResponse.json(),
+        );
+        if (!tokenResult.success) {
+            throw new AppError(502, "GitHub did not return a valid access token.");
+        }
+
+        const githubClient = new Octokit({
+            auth: tokenResult.data.access_token,
+        });
+        const { data: profile } = await githubClient.request("GET /user");
+
+        let verifiedEmail: string | undefined;
+        try {
+            const { data: emails } = await githubClient.request("GET /user/emails");
+            verifiedEmail = emails.find((item) => item.primary && item.verified)?.email;
+        } catch (error) {
+            if (getErrorStatus(error) === 403) {
+                throw new AppError(
+                    403,
+                    "Grant the GitHub App read access to user email addresses.",
+                );
+            }
+            throw error;
+        }
+
+        if (!verifiedEmail) {
+            throw new AppError(403, "GitHub must provide a verified primary email.");
+        }
+
+        const email = verifiedEmail.toLowerCase().trim();
+        const name = profile.name?.trim() || profile.login;
+        const user = await findOrCreateGitHubUser(
+            String(profile.id),
+            email,
+            name,
+        );
+        const accessToken = signAccessToken({
+            userId: String(user.id),
+            email: user.email,
+            tokenVersion: user.tokenVersion,
+        });
+
+        res.status(200).json({
+            success: true,
+            data: {
+                accessToken,
+                user: {
+                    id: user.id,
+                    name: user.name,
+                    email: user.email,
+                },
+            },
+        });
     } catch (error) {
         next(error);
     }

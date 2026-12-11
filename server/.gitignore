@@ -22,6 +22,7 @@ pnpm-debug.log*
 
 # Testing and coverage
 coverage/
+telegram/
 
 # OS files
 .DS_Store
