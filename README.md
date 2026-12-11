@@ -2,7 +2,7 @@
 
 ## Frontend API Integration
 
-Use the backend URL as the API base URL. With the current local configuration, this is `http://localhost:8000`; otherwise, use the value configured by `PORT`. The API accepts JSON request bodies. Set `Content-Type: application/json` for POST requests.
+Use the backend URL as the API base URL. Locally, the default is `http://localhost:5001`; otherwise, use the value configured by `PORT`. Set `NEXT_PUBLIC_API_URL` in the frontend if the backend uses another URL. Authenticated endpoints require `Authorization: Bearer <accessToken>`.
 
 | Method | Endpoint | Purpose | Success response |
 |---|---|---|---|
@@ -10,7 +10,11 @@ Use the backend URL as the API base URL. With the current local configuration, t
 | `GET` | `/api/health` | Check backend health. | HTTP `200`; `{ "success": true, "status": "ok", "service": "backend" }` |
 | `POST` | `/api/auth/register` | Register with a name, email, and password. | HTTP `201`; `{ "service": true, "message": "Registration successfull.Please Login to continue." }` |
 | `POST` | `/api/auth/login` | Log in with email and password. | HTTP `200`; `{ "success": true, "data": { "accessToken": "..." } }` |
-| `GET` | `/api/github/repositories` | Get repositories available to the configured GitHub App installation. | HTTP `200`; `{ "success": true, "data": { "total_count": 0, "repositories": [] } }` |
+| `GET` | `/api/github/install` | Start a user-authorized GitHub App installation. | HTTP `200`; `{ "success": true, "data": { "url": "https://github.com/..." } }` |
+| `GET` | `/api/github/callback` | Complete the GitHub App setup callback. | Redirects to `/repositories` after validating one-time state. |
+| `GET` | `/api/github/repositories` | List repositories accessible to the signed-in user's GitHub installations. | HTTP `200`; `{ "success": true, "data": { "installations": [], "repositories": [] } }` |
+| `POST` | `/api/github/repositories/:repositoryId/scans` | Scan a repository and save detected stack metadata. | HTTP `201`; `{ "success": true, "data": { "repository": {}, "scan": {} } }` |
+| `GET` | `/api/github/repositories/:repositoryId/scans` | Get scan history for a repository owned by the signed-in user. | HTTP `200`; `{ "success": true, "data": [] }` |
 
 ### Register
 
@@ -74,8 +78,8 @@ The long-term objective is to provide developers with a centralized control room
 | Backend | Node.js, Express.js |
 | Language | TypeScript |
 | GitHub integration | GitHub Apps, Octokit |
-| Database | PostgreSQL (planned) |
-| ORM | Prisma (planned) |
+| Database | PostgreSQL |
+| ORM | Prisma |
 | Container integration | Docker (planned) |
 | Cloud integration | AWS (planned) |
 | AI analysis | Planned |
@@ -173,9 +177,7 @@ An installation is the association between a GitHub App and an account or organi
 
 Each installation has its own Installation ID.
 
-For the current development phase, the backend uses one configured Installation ID.
-
-Future multi-user support will require identifying and securely associating each installation with its respective platform user.
+Each signed-in Ops Beacon user starts installation through the authenticated backend. The backend validates the GitHub App installation callback, consumes a short-lived one-time state, and stores the installation-to-user association. Repository listing and scanning are scoped to installations linked to that user.
 
 ---
 
@@ -199,7 +201,7 @@ The authentication process works as follows:
 
 1. The backend loads the GitHub App ID.
 2. It reads the private key from the configured file path.
-3. It identifies the relevant installation using the Installation ID.
+3. It identifies the installation linked to the signed-in Ops Beacon user.
 4. Octokit's GitHub App authentication strategy obtains a temporary installation access token.
 5. The authenticated client uses this token to make authorized GitHub API requests.
 
@@ -213,15 +215,26 @@ Example:
 
 ```env
 NODE_ENV=development
-PORT=5000
+PORT=5001
 CLIENT_URL=http://localhost:3000
 
 GITHUB_APP_ID=your_app_id
-GITHUB_INSTALLATION_ID=your_installation_id
+GITHUB_APP_SLUG=your_app_slug
 GITHUB_PRIVATE_KEY_PATH=./pvtkey.pem
 ```
 
 Actual credentials must never be included in documentation, frontend code, or committed source files.
+
+Configure the GitHub App **Setup URL** to `http://localhost:5001/api/github/callback` during local development. Use the deployed backend callback URL in the GitHub App settings for production. The user-facing installation flow requires `GITHUB_APP_SLUG`; do not configure a global `GITHUB_INSTALLATION_ID`.
+
+After changing Prisma schema, create a migration against a development database or Neon development branch:
+
+```bash
+npx prisma migrate dev --name add_repository_scans
+npx prisma generate
+```
+
+Apply committed migrations to production with `npx prisma migrate deploy`. Do not run `migrate dev` against production.
 
 ---
 
@@ -260,7 +273,7 @@ Its responsibilities include:
 
 - Loading environment variables.
 - Checking that required GitHub credentials exist.
-- Validating the Installation ID.
+- Reading the GitHub App slug for user installation links.
 - Resolving the private key path.
 - Providing a centralized configuration object for the application.
 
@@ -281,7 +294,7 @@ It uses:
 - `Octokit`
 - `createAppAuth`
 - GitHub App ID
-- Installation ID
+- User-linked installation ID
 - Private key
 
 A reusable client is created and cached.
@@ -302,7 +315,7 @@ This also makes the client reusable for future GitHub integrations such as:
 
 **File:** `src/integrations/github/github.service.ts`
 
-The repository service contains the logic for retrieving repositories accessible to the configured GitHub App installation.
+The repository service contains the logic for retrieving repositories accessible to a specific user's linked GitHub App installation.
 
 It uses the GitHub REST API endpoint:
 
@@ -327,7 +340,7 @@ The service extracts the following fields:
 | `language` | Primary language reported by GitHub. |
 | `updated_at` | Last repository update time. |
 
-The service returns a structured response containing the total repository count and repository information.
+The service returns repositories scoped to the signed-in user's linked installations and stores repository metadata for later scan history.
 
 ---
 
@@ -350,10 +363,10 @@ A dedicated GitHub router was introduced to expose GitHub integration functional
 **Local development URL:**
 
 ```text
-http://localhost:5000/api/github/repositories
+http://localhost:5001/api/github/repositories
 ```
 
-The route calls the repository service and returns its result in JSON format.
+Repository listing, installation, and scan routes require an Ops Beacon access token. The installation callback uses a one-time state value linked to the user who started the flow. Scan requests check repository ownership and current GitHub installation access before reading repository metadata.
 
 ## 9.2 Expected Response Structure
 
@@ -363,24 +376,32 @@ The following is an illustrative response:
 {
   "success": true,
   "data": {
-    "total_count": 2,
+    "installations": [
+      {
+        "installationId": "123456",
+        "accountLogin": "example-org",
+        "accountType": "Organization"
+      }
+    ],
     "repositories": [
       {
-        "id": 123456,
+        "id": "cuid",
+        "githubRepositoryId": "123456",
+        "installationId": "123456",
         "name": "example-project",
-        "full_name": "owner/example-project",
-        "private": true,
-        "html_url": "https://github.com/owner/example-project",
-        "default_branch": "main",
+        "fullName": "example-org/example-project",
+        "isPrivate": true,
+        "htmlUrl": "https://github.com/example-org/example-project",
+        "defaultBranch": "main",
         "language": "TypeScript",
-        "updated_at": "2026-10-30T10:00:00Z"
+        "latestScan": null
       }
     ]
   }
 }
 ```
 
-Actual values depend on the repositories authorized for the GitHub App installation.
+Actual values depend on the repositories authorized for the signed-in user's GitHub App installation.
 
 ---
 
@@ -558,12 +579,12 @@ The command runs:
 tsx watch src/server.ts
 ```
 
-The application is intended to run locally on port `5000`.
+The application defaults to local port `5001`.
 
 ## 14.1 Health Check Test
 
 ```text
-http://localhost:5000/api/health
+http://localhost:5001/api/health
 ```
 
 This checks whether the Express application is responding.
@@ -571,7 +592,7 @@ This checks whether the Express application is responding.
 ## 14.2 GitHub Repository Test
 
 ```text
-http://localhost:5000/api/github/repositories
+http://localhost:5001/api/github/repositories
 ```
 
 This checks whether the backend can authenticate as the GitHub App and retrieve repository information.
@@ -628,8 +649,8 @@ Description: Add GitHub App repository integration.
 | Backend startup | Needs final verification |
 | GitHub repository API response | Needs final verification |
 | Webhook receiver | Not implemented |
-| Frontend GitHub integration | Not implemented |
-| Multi-user installation management | Not implemented |
+| Frontend GitHub integration | Initial scanner UI implemented |
+| Multi-user installation management | Implemented for user-linked GitHub App installations |
 
 ---
 
@@ -637,21 +658,18 @@ Description: Add GitHub App repository integration.
 
 The following phases build on the GitHub integration foundation.
 
-## Phase 2 – Repository Scanner
+## Phase 2 – Repository Scanner (initial implementation)
 
-Develop a repository scanner that can inspect authorized repositories and identify:
+The initial scanner is an authenticated, read-only GitHub App flow. It inspects authorized repositories and identifies:
 
-- Programming languages.
-- Frameworks and dependencies.
-- Project structure.
-- Docker configuration.
-- GitHub Actions workflows.
-- Deployment configuration.
-- Infrastructure-related configuration files.
+- Programming languages inferred from file extensions.
+- Selected JavaScript and Python frameworks and database/observability packages from dependency manifests.
+- Package manager lockfiles.
+- Docker, Docker Compose, GitHub Actions, Terraform, Kubernetes, Helm, and selected observability configuration by file path.
 
-The initial scanner will use deterministic, rule-based detection.
+Repository records and scan history are stored with user ownership in PostgreSQL. The scanner reads the repository tree and selected dependency manifests through GitHub APIs; it does not clone the repository or persist source or manifest contents. A detection is evidence only and does not indicate that a service is connected, deployed, or healthy.
 
-AI can later be added as an interpretation layer to explain architecture and identify potential configuration issues.
+The rule-based detector is an initial implementation; broader language and manifest coverage can be added incrementally.
 
 ## Phase 3 – GitHub Webhook Integration
 
@@ -678,16 +696,7 @@ The objective is to track deployment activity and infrastructure status from a c
 
 ## Phase 5 – Database and Persistence
 
-Introduce PostgreSQL and Prisma.
-
-Potential stored entities include:
-
-- Users.
-- GitHub App installations.
-- Connected repositories.
-- Repository scan results.
-- Deployment records.
-- Monitoring information.
+PostgreSQL and Prisma are in place. Current scanner persistence includes users, user-linked GitHub App installations, repository metadata scoped to the owning user and installation, and repository scan history.
 
 Sensitive credentials should be handled using secure storage and appropriate encryption rather than being stored as ordinary database fields.
 

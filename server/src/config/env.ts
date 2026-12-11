@@ -26,9 +26,7 @@ export const env = {
 
   github: {
     appId: requiredEnv("GITHUB_APP_ID"),
-    installationId: Number(
-      requiredEnv("GITHUB_INSTALLATION_ID"),
-    ),
+    appSlug: process.env.GITHUB_APP_SLUG?.trim() || "",
     privateKeyPath: resolve(
       process.cwd(),
       requiredEnv("GITHUB_PRIVATE_KEY_PATH"),
@@ -38,11 +36,4 @@ export const env = {
 
 if (!Number.isSafeInteger(env.port) || env.port <= 0) {
   throw new Error("PORT must be a valid positive integer.");
-}
-
-if (
-  !Number.isSafeInteger(env.github.installationId) ||
-  env.github.installationId <= 0
-) {
-  throw new Error("GITHUB_INSTALLATION_ID must be a positive integer.");
 }

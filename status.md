@@ -1,27 +1,27 @@
 # Ops Beacon Status
 
-Last updated: 2026-12-11
+Last updated: 2026-12-12
 
 ## Implemented
 
-- Next.js landing page and sign-in/sign-up UI.
+- Next.js landing page, sign-in/sign-up UI, and initial repository scanner page.
 - Express 5 backend with health, authentication, and GitHub routes.
 - Email/password registration and login with JWTs.
 - Google OAuth start and callback flow.
-- PostgreSQL with Prisma 7, `@prisma/adapter-pg`, a `User` model, and an initial migration.
-- GitHub App client and repository listing for one configured installation.
-- Basic client-side repository stack discovery for Docker, AWS/Terraform, PostgreSQL, MongoDB, GitHub Actions, Sentry, and Datadog.
+- PostgreSQL with Prisma 7, `@prisma/adapter-pg`, user-linked GitHub installations, repositories, scan history, and migration files.
+- GitHub App installation callback with short-lived, one-time state and per-user installation ownership.
+- Authenticated GitHub repository listing and read-only scan APIs.
+- Rule-based scanner for source-language file extensions, selected dependency manifests, package managers, containers, infrastructure paths, CI, and observability.
 
 ## Partially Implemented
 
-- Authentication: core routes work, but multi-user ownership and refresh-token/session flows are incomplete.
-- GitHub integration: repository discovery works for a single installation ID; webhooks and user-specific installations are not implemented.
-- Repository scanning: only a client-side signature scanner exists; it is not backed by repository contents or persisted scan results.
-- Dashboard: UI concepts and landing-page components exist, but repository and integration detail views are not connected to live data.
+- Authentication: core routes and user-scoped GitHub ownership work, but refresh-token/session flows are incomplete.
+- GitHub integration: user-specific installations are supported; production callback configuration and an end-to-end live installation still need verification.
+- Repository scanning: the initial detector has limited manifest/framework coverage; the new migration has not yet been applied to a development Neon branch.
+- Dashboard: the repository scanner page uses live API data; broader repository and integration views are not implemented.
 
 ## Not Implemented Yet
 
-- Repository, integration, deployment, incident, log, and monitoring database models.
 - GitHub webhook receiver and signature verification.
 - Deployment and build event tracking.
 - Logs, metrics, monitoring, cloud-cost visibility, and incident correlation.
@@ -31,14 +31,13 @@ Last updated: 2026-12-11
 
 ## Intended Sequence
 
-1. Stabilize authentication and add tenant/installation ownership.
-2. Complete and persist the repository scanner.
-3. Extend Prisma models and migrations for repositories and integrations.
-4. Add repository dashboard and integration detail views.
-5. Add webhooks and deployment event tracking.
-6. Add logs, monitoring, incidents, and cloud-cost data.
-7. Add the AI copilot.
-8. Add approval-gated operational actions and audit trails.
+1. Apply and verify the scanner migration on a development database branch.
+2. Verify GitHub App installation and scan flow end to end.
+3. Expand detector coverage and add repository detail views.
+4. Add webhooks and deployment event tracking.
+5. Add logs, monitoring, incidents, and cloud-cost data.
+6. Add the AI copilot.
+7. Add approval-gated operational actions and audit trails.
 
 ## Infrastructure Note
 

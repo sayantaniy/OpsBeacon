@@ -10,7 +10,10 @@ export const errorHandler: ErrorRequestHandler = (
   res,
   _next,
 ) => {
-  console.error("API error:", error);
+  console.error("API error:", {
+    name: error instanceof Error ? error.name : "UnknownError",
+    statusCode: error instanceof AppError ? error.statusCode : 500,
+  });
 
   if (res.headersSent) {
     return;

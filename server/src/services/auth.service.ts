@@ -156,7 +156,6 @@ export async function googleAuthCallbackHandler(
                     email:normalizedEmail,
                     passwordHash,
                     isEmailVerified:true,
-                    twoFactorEnabled:false,
                 }
             })
 

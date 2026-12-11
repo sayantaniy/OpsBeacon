@@ -5,6 +5,7 @@ export interface GitHubRepository {
   id: number;
   name: string;
   full_name: string;
+  owner_login: string;
   private: boolean;
   html_url: string;
   default_branch: string;
@@ -12,11 +13,13 @@ export interface GitHubRepository {
   updated_at: string | null;
 }
 
-export async function getInstallationRepositories(): Promise<{
+export async function getInstallationRepositories(
+  installationId: number,
+): Promise<{
   total_count: number;
   repositories: GitHubRepository[];
 }> {
-  const octokit = getGitHubClient();
+  const octokit = getGitHubClient(installationId);
 
   const repositories = await octokit.paginate(
     octokit.rest.apps.listReposAccessibleToInstallation,
@@ -31,6 +34,7 @@ export async function getInstallationRepositories(): Promise<{
       id: repo.id,
       name: repo.name,
       full_name: repo.full_name,
+      owner_login: repo.owner.login,
       private: repo.private,
       html_url: repo.html_url,
       default_branch: repo.default_branch,

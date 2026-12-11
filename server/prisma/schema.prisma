@@ -8,12 +8,78 @@ datasource db {
 }
 
 model User {
-  id           Int      @id @default(autoincrement())
-  name         String?
-  email        String   @unique
-  passwordHash String
+  id              Int     @id @default(autoincrement())
+  name            String?
+  email           String  @unique
+  passwordHash    String
   isEmailVerified Boolean @default(false)
 
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  githubInstallations GitHubInstallation[]
+  githubInstallStates GitHubInstallState[]
+}
+
+model GitHubInstallation {
+  id             String   @id @default(cuid())
+  installationId String   @unique
+  userId         Int
+  accountLogin   String
+  accountType    String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  repositories Repository[]
+
+  @@unique([installationId, userId])
+  @@index([userId])
+}
+
+model GitHubInstallState {
+  stateHash String   @id
+  userId    Int
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([expiresAt])
+}
+
+model Repository {
+  id                 String    @id @default(cuid())
+  githubRepositoryId String
+  installationId     String
+  userId             Int
+  name               String
+  ownerLogin         String
+  fullName           String
+  htmlUrl            String
+  isPrivate          Boolean
+  defaultBranch      String
+  language           String?
+  githubUpdatedAt    DateTime?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  installation GitHubInstallation @relation(fields: [installationId, userId], references: [installationId, userId], onDelete: Cascade)
+  scans        RepositoryScan[]
+
+  @@unique([installationId, githubRepositoryId])
+  @@index([userId])
+}
+
+model RepositoryScan {
+  id             String   @id @default(cuid())
+  repositoryId   String
+  status         String   @default("completed")
+  scannerVersion String
+  result         Json
+  scannedAt      DateTime @default(now())
+
+  repository Repository @relation(fields: [repositoryId], references: [id], onDelete: Cascade)
+
+  @@index([repositoryId, scannedAt])
 }
