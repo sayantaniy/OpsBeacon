@@ -2,6 +2,7 @@ import { Router } from "express";
 import {
     googleAuthCallbackHandler,
     googleAuthStartHandler,
+    getMeHandler,
     loginUser,
     logoutHandler,
     registerUser,
@@ -54,6 +55,8 @@ authRouter.post("/login",async(req,res,next)=>{
 authRouter.get("/google", googleAuthStartHandler);
 
 authRouter.get("/google/callback", googleAuthCallbackHandler);
+
+authRouter.get("/me", authenticate, getMeHandler);
 
 authRouter.post("/logout", authenticate, logoutHandler);
 

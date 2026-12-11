@@ -305,3 +305,40 @@ export async function logoutHandler(
         next(error);
     }
 }
+
+export async function getMeHandler(
+    req: Request,
+    res: Response,
+    next: NextFunction,
+): Promise<void> {
+    try {
+        const userId = Number(req.user?.userId);
+
+        if (!Number.isSafeInteger(userId) || userId <= 0) {
+            throw new AppError(401, "Unauthorized");
+        }
+
+        const user = await prisma.user.findUnique({
+            where: { id: userId },
+            select: {
+                id: true,
+                name: true,
+                email: true,
+                isEmailVerified: true,
+                createdAt: true,
+                updatedAt: true,
+            },
+        });
+
+        if (!user) {
+            throw new AppError(404, "User not found.");
+        }
+
+        res.status(200).json({
+            success: true,
+            data: { user },
+        });
+    } catch (error) {
+        next(error);
+    }
+}
