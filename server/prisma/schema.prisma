@@ -14,6 +14,7 @@ model User {
   passwordHash    String?
   isEmailVerified Boolean @default(false)
   googleId        String? @unique
+  githubId        String? @unique
   tokenVersion    Int     @default(0)
 
   createdAt DateTime @default(now())

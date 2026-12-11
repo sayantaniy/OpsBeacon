@@ -32,6 +32,11 @@ export const env = {
       requiredEnv("GITHUB_PRIVATE_KEY_PATH"),
     ),
   },
+  githubOAuth: {
+    clientId: process.env.GITHUB_OAUTH_CLIENT_ID?.trim(),
+    redirectUri: process.env.GITHUB_OAUTH_REDIRECT_URI?.trim(),
+    clientSecret: process.env.GITHUB_OAUTH_CLIENT_SECRET?.trim(),
+  },
 };
 
 if (!Number.isSafeInteger(env.port) || env.port <= 0) {
