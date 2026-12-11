@@ -4,26 +4,47 @@ import { Octokit } from "@octokit/rest";
 import { createAppAuth } from "@octokit/auth-app";
 import { env } from "../../config/env.js";
 
-let octokit: Octokit | undefined;
+let privateKey: string | undefined;
+let appOctokit: Octokit | undefined;
+const installationClients = new Map<number, Octokit>();
 
-export function getGitHubClient(): Octokit {
-  if (octokit) {
-    return octokit;
+function getPrivateKey(): string {
+  if (!privateKey) {
+    privateKey = readFileSync(env.github.privateKeyPath, "utf8");
   }
 
-  const privateKey = readFileSync(
-    env.github.privateKeyPath,
-    "utf8",
-  );
+  return privateKey;
+}
 
-  octokit = new Octokit({
+export function getGitHubAppClient(): Octokit {
+  if (!appOctokit) {
+    appOctokit = new Octokit({
+      authStrategy: createAppAuth,
+      auth: {
+        appId: env.github.appId,
+        privateKey: getPrivateKey(),
+      },
+    });
+  }
+
+  return appOctokit;
+}
+
+export function getGitHubClient(installationId: number): Octokit {
+  const cachedClient = installationClients.get(installationId);
+  if (cachedClient) {
+    return cachedClient;
+  }
+
+  const client = new Octokit({
     authStrategy: createAppAuth,
     auth: {
       appId: env.github.appId,
-      privateKey,
-      installationId: env.github.installationId,
+      privateKey: getPrivateKey(),
+      installationId,
     },
   });
 
-  return octokit;
+  installationClients.set(installationId, client);
+  return client;
 }
