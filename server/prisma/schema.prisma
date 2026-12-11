@@ -11,8 +11,10 @@ model User {
   id              Int     @id @default(autoincrement())
   name            String?
   email           String  @unique
-  passwordHash    String
+  passwordHash    String?
   isEmailVerified Boolean @default(false)
+  googleId        String? @unique
+  tokenVersion    Int     @default(0)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
