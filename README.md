@@ -2,7 +2,7 @@
 
 ## Frontend API Integration
 
-Use the backend URL as the API base URL. Locally, the default is `http://localhost:5001`; otherwise, use the value configured by `PORT`. Set `NEXT_PUBLIC_API_URL` in the frontend if the backend uses another URL. Authenticated endpoints require `Authorization: Bearer <accessToken>`.
+Use the backend URL as the API base URL. Locally, the frontend and backend default to `http://localhost:8000`. Set `NEXT_PUBLIC_API_URL` in the frontend if the backend uses another URL. Authenticated endpoints require `Authorization: Bearer <accessToken>`.
 
 | Method | Endpoint | Purpose | Success response |
 |---|---|---|---|
@@ -215,7 +215,7 @@ Example:
 
 ```env
 NODE_ENV=development
-PORT=5001
+PORT=8000
 CLIENT_URL=http://localhost:3000
 
 GITHUB_APP_ID=your_app_id
@@ -225,7 +225,7 @@ GITHUB_PRIVATE_KEY_PATH=./pvtkey.pem
 
 Actual credentials must never be included in documentation, frontend code, or committed source files.
 
-Configure the GitHub App **Setup URL** to `http://localhost:5001/api/github/callback` during local development. Use the deployed backend callback URL in the GitHub App settings for production. The user-facing installation flow requires `GITHUB_APP_SLUG`; do not configure a global `GITHUB_INSTALLATION_ID`.
+Configure the GitHub App **Setup URL** to `http://localhost:8000/api/github/callback` during local development. Use the deployed backend callback URL in the GitHub App settings for production. The user-facing installation flow requires `GITHUB_APP_SLUG`; do not configure a global `GITHUB_INSTALLATION_ID`.
 
 After changing Prisma schema, create a migration against a development database or Neon development branch:
 
@@ -363,7 +363,7 @@ A dedicated GitHub router was introduced to expose GitHub integration functional
 **Local development URL:**
 
 ```text
-http://localhost:5001/api/github/repositories
+http://localhost:8000/api/github/repositories
 ```
 
 Repository listing, installation, and scan routes require an Ops Beacon access token. The installation callback uses a one-time state value linked to the user who started the flow. Scan requests check repository ownership and current GitHub installation access before reading repository metadata.
@@ -579,12 +579,12 @@ The command runs:
 tsx watch src/server.ts
 ```
 
-The application defaults to local port `5001`.
+The application defaults to local port `8000`.
 
 ## 14.1 Health Check Test
 
 ```text
-http://localhost:5001/api/health
+http://localhost:8000/api/health
 ```
 
 This checks whether the Express application is responding.
@@ -592,7 +592,7 @@ This checks whether the Express application is responding.
 ## 14.2 GitHub Repository Test
 
 ```text
-http://localhost:5001/api/github/repositories
+http://localhost:8000/api/github/repositories
 ```
 
 This checks whether the backend can authenticate as the GitHub App and retrieve repository information.
