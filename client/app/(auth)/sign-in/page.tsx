@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
 import GitHubOAuthButton from '../../../components/GitHubOAuthButton';
+import GoogleOAuthButton from '../../../components/GoogleOAuthButton';
 import { apiRequest } from '../../../lib/api';
 
 interface LoginResponse {
@@ -45,7 +46,10 @@ export default function SignInPage() {
           Ops Beacon
         </p>
         <h1 className="mb-6 text-3xl font-black uppercase tracking-tight">Sign in</h1>
-        <GitHubOAuthButton />
+        <div className="space-y-3">
+          <GoogleOAuthButton />
+          <GitHubOAuthButton />
+        </div>
         <p className="my-4 text-center text-xs font-bold uppercase tracking-widest">or sign in with email</p>
         <form className="space-y-4" onSubmit={handleSubmit}>
           <label className="block text-sm font-bold">
