@@ -584,6 +584,24 @@ During the initial startup attempt, the backend returned:
 Missing required environment variable: GITHUB_APP_ID
 ```
 
+## Telegram Operations Bot
+
+The backend can run a private Telegram bot when both `TELEGRAM_BOT_TOKEN` and
+`TELEGRAM_OWNER_ID` are set. Create a bot with BotFather, start a private chat
+with it, then set the token and your numeric Telegram user ID in the backend
+environment. Leave both unset to run without the bot.
+
+The bot supports `/status`, `/status <provider-or-service>`, `/help`, and
+plain-language status questions. Monitoring integrations can publish normalized
+snapshots through `publishServiceSnapshot` in
+`server/src/telegram/monitoring.ts`; transitions to degraded/down send a Telegram
+alert, and recovery sends a recovery notice.
+
+This is the Telegram channel and reporting hook only: service integrations must
+still collect and publish telemetry. Until then, the bot reports that no
+telemetry has been received. Snapshots are currently held in process memory and
+are cleared when the backend restarts.
+
 This indicated that the required environment variable was not available to the configuration module.
 
 The `.env` configuration was subsequently checked and corrected.
