@@ -4,6 +4,7 @@
  */
 
 import React, { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { PillButton } from './ui/PillButton';
 import { SITE_CONTENT } from '../app/_data/landing';
 import { scanRepositoryFiles, type DiscoveredService } from '../lib/stackScanner';
@@ -32,9 +33,8 @@ const ICONS: Record<string, React.ReactNode> = {
 };
 
 export const IntegrationsSection: React.FC = () => {
-  const [repoInput, setRepoInput] = useState<string>('organization/production-api');
-  const [isScanning, setIsScanning] = useState<boolean>(false);
-  const [scannedServices, setScannedServices] = useState<DiscoveredService[]>(() => {
+  const router = useRouter();
+  const [scannedServices] = useState<DiscoveredService[]>(() => {
     const initial = scanRepositoryFiles(['Dockerfile', 'aws.tf', 'prisma/schema.prisma', 'sentry.config.js', 'datadog.yaml', 'docker-compose.yml']);
     return initial.services;
   });
@@ -48,21 +48,8 @@ export const IntegrationsSection: React.FC = () => {
     mongodb: false,
   });
 
-  const handleSimulateScan = () => {
-    setIsScanning(true);
-    setTimeout(() => {
-      const files = [
-        'Dockerfile',
-        '.github/workflows/deploy.yml',
-        'infra/terraform/aws_ecs.tf',
-        'prisma/schema.prisma',
-        'sentry.client.config.ts',
-        'datadog-agent.yaml',
-      ];
-      const result = scanRepositoryFiles(files, repoInput);
-      setScannedServices(result.services);
-      setIsScanning(false);
-    }, 700);
+  const openScanner = () => {
+    router.push('/repositories');
   };
 
   const toggleAuth = (id: string) => {
@@ -128,23 +115,18 @@ export const IntegrationsSection: React.FC = () => {
                 <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-[#091316]">
                   <Search className="w-4 h-4" />
                 </div>
-                <input
-                  type="text"
-                  value={repoInput}
-                  onChange={(e) => setRepoInput(e.target.value)}
-                  placeholder="github-org/your-repo"
-                  className="w-full pl-10 pr-4 py-3 bg-white border-2 border-[#091316] rounded-full font-mono text-sm font-bold text-[#091316] focus:outline-none focus:ring-2 focus:ring-[#00D084] transition-colors"
-                />
+                <div className="w-full rounded-full border-2 border-[#091316]/30 bg-white/70 px-4 py-3 font-mono text-sm font-bold text-neutral-600">
+                  Example stack preview — connect a GitHub installation to scan
+                </div>
               </div>
 
               <PillButton
                 variant="mint"
                 size="md"
-                onClick={handleSimulateScan}
-                disabled={isScanning}
-                icon={<RefreshCw className={`w-4 h-4 ${isScanning ? 'animate-spin' : ''}`} />}
+                onClick={openScanner}
+                icon={<RefreshCw className="w-4 h-4" />}
               >
-                {isScanning ? 'Scanning Manifests...' : 'Scan Repository'}
+                Open Live Scanner
               </PillButton>
             </div>
 
@@ -152,13 +134,13 @@ export const IntegrationsSection: React.FC = () => {
             <div className="mb-6 p-4 border border-[#00D084]/50 rounded-2xl bg-[#00D084]/10 flex flex-wrap items-center justify-between gap-4 text-xs font-bold text-[#091316] font-mono">
               <div className="flex items-center gap-2">
                 <span className="w-2.5 h-2.5 rounded-full bg-[#00D084] inline-block" />
-                <span>REPOSITORY SCANNED: {repoInput}</span>
+                <span>ILLUSTRATIVE PREVIEW — NOT A LIVE SCAN</span>
                 <span aria-hidden="true">·</span>
-                <span>0 RAW SOURCE CODE STORED</span>
+                <span>CONNECT GITHUB TO SCAN YOUR REPOSITORY</span>
               </div>
               <div className="flex items-center gap-2 text-[#0D9488]">
                 <KeyRound className="w-3.5 h-3.5" />
-                <span>DEFAULT SCOPE: 100% READ-ONLY TOKENS</span>
+                <span>SCANNER ACCESS IS READ-ONLY</span>
               </div>
             </div>
 
@@ -220,10 +202,10 @@ export const IntegrationsSection: React.FC = () => {
 
             <div className="mt-6 pt-4 border-t border-[#091316]/15 flex flex-wrap items-center justify-between gap-4 text-xs font-bold text-[#091316]">
               <span className="text-neutral-700">
-                Authorized {Object.values(authorizedMap).filter(Boolean).length} of {scannedServices.length} infrastructure signals.
+                Demo-only toggles: {Object.values(authorizedMap).filter(Boolean).length} of {scannedServices.length} sample signals.
               </span>
               <span className="font-mono text-[#0D9488]">
-                No write tokens requested. Production security intact.
+                Connect GitHub to scan your authorized repositories.
               </span>
             </div>
           </div>

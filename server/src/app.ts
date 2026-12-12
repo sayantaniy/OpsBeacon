@@ -16,6 +16,7 @@ app.use(helmet());
 app.use(
   cors({
     origin: env.clientUrl,
+    credentials: true,
   }),
 );
 
