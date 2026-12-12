@@ -12,12 +12,14 @@ Last updated: 2026-12-12
 - GitHub App installation callback with short-lived, one-time state and per-user installation ownership.
 - Authenticated GitHub repository listing and read-only scan APIs.
 - Rule-based scanner for source-language file extensions, selected dependency manifests, package managers, containers, infrastructure paths, CI, and observability.
+- Google sign-in state/nonce verification, current-user endpoint, logout token-version invalidation, and user-linked Google identity.
 
 ## Partially Implemented
 
 - Authentication: core routes and user-scoped GitHub ownership work, but refresh-token/session flows are incomplete.
 - GitHub integration: user-specific installations are supported; production callback configuration and an end-to-end live installation still need verification.
-- Repository scanning: the initial detector has limited manifest/framework coverage; the new migration has not yet been applied to a development Neon branch.
+- Repository scanning: the initial detector has limited manifest/framework coverage.
+- Prisma migration history: the scanner migration is applied on the development Neon branch, but the merged Google-auth migration also adds `isEmailVerified`. Preserve applied migrations and reconcile this overlap before deploying pending migrations.
 - Dashboard: the repository scanner page uses live API data; broader repository and integration views are not implemented.
 
 ## Not Implemented Yet

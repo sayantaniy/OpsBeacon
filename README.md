@@ -10,6 +10,8 @@ Use the backend URL as the API base URL. Locally, the frontend and backend defau
 | `GET` | `/api/health` | Check backend health. | HTTP `200`; `{ "success": true, "status": "ok", "service": "backend" }` |
 | `POST` | `/api/auth/register` | Register with a name, email, and password. | HTTP `201`; `{ "service": true, "message": "Registration successfull.Please Login to continue." }` |
 | `POST` | `/api/auth/login` | Log in with email and password. | HTTP `200`; `{ "success": true, "data": { "accessToken": "..." } }` |
+| `GET` | `/api/auth/me` | Get the authenticated user's profile. | HTTP `200`; `{ "success": true, "data": { "user": {} } }` |
+| `POST` | `/api/auth/logout` | Revoke the user's current access-token version. | HTTP `200`; `{ "success": true, "message": "Logged out on all devices." }` |
 | `GET` | `/api/github/install` | Start a user-authorized GitHub App installation. | HTTP `200`; `{ "success": true, "data": { "url": "https://github.com/..." } }` |
 | `GET` | `/api/github/callback` | Complete the GitHub App setup callback. | Redirects to `/repositories` after validating one-time state. |
 | `GET` | `/api/github/repositories` | List repositories accessible to the signed-in user's GitHub installations. | HTTP `200`; `{ "success": true, "data": { "installations": [], "repositories": [] } }` |
@@ -237,6 +239,8 @@ npx prisma generate
 ```
 
 Apply committed migrations to production with `npx prisma migrate deploy`. Do not run `migrate dev` against production.
+
+**Migration reconciliation required before deploying the merged branch:** the repository-scanner migration adds `isEmailVerified`, and the Google-auth migration also adds it. The scanner migration is already applied on the development Neon branch. Preserve applied migration files and reconcile this overlap for each database before applying the pending Google-auth migrations.
 
 ---
 
