@@ -13,7 +13,7 @@ function requiredEnv(name: string): string {
 
 export const env = {
   nodeEnv: process.env.NODE_ENV || "development",
-  port: Number(process.env.PORT || 5001),
+  port: Number(process.env.PORT || 8000),
   clientUrl: process.env.CLIENT_URL || "http://localhost:3000",
   jwtAccessSecret: requiredEnv("JWT_ACCESS_SECRET"),
   jwtAccessExpiresIn: process.env.JWT_ACCESS_EXPIRES_IN || "15m",
@@ -26,9 +26,7 @@ export const env = {
 
   github: {
     appId: requiredEnv("GITHUB_APP_ID"),
-    installationId: Number(
-      requiredEnv("GITHUB_INSTALLATION_ID"),
-    ),
+    appSlug: process.env.GITHUB_APP_SLUG?.trim() || "",
     privateKeyPath: resolve(
       process.cwd(),
       requiredEnv("GITHUB_PRIVATE_KEY_PATH"),
@@ -47,21 +45,4 @@ export const env = {
 
 if (!Number.isSafeInteger(env.port) || env.port <= 0) {
   throw new Error("PORT must be a valid positive integer.");
-}
-
-if (
-  !Number.isSafeInteger(env.github.installationId) ||
-  env.github.installationId <= 0
-) {
-  throw new Error("GITHUB_INSTALLATION_ID must be a positive integer.");
-}
-
-if (Boolean(env.telegram.botToken) !== Boolean(env.telegram.ownerId)) {
-  throw new Error(
-    "TELEGRAM_BOT_TOKEN and TELEGRAM_OWNER_ID must be configured together.",
-  );
-}
-
-if (env.telegram.ownerId && !/^\d+$/.test(env.telegram.ownerId)) {
-  throw new Error("TELEGRAM_OWNER_ID must be a numeric Telegram user ID.");
 }
