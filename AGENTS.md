@@ -66,22 +66,22 @@ The main folder layout is:
 
 -   Backend development server uses `tsx watch src/server.ts` via
     `npm run dev` in `server/package.json`.
--   Backend port is `5001` by default and can be overridden with `PORT`.
+-   Backend port is `8000` by default and can be overridden with `PORT`.
 -   Frontend origin defaults to `http://localhost:3000` through
     `CLIENT_URL`.
 -   TypeScript relative ESM imports have used `.js` extensions in source
     imports to satisfy NodeNext resolution.
 -   `npm run build` runs `tsc`; `npm start` expects
     `dist/server.js` from the build.
--   The current `npm test` script is only a placeholder and does not run
-    a test suite.
+-   `npm test` runs the repository scanner tests with `tsx --test`.
 
 ## 4. Existing GitHub Integration
 
-The project has a GitHub App named **Ops Beacon**. The integration has
-been reported as successfully connected.
+The project has a GitHub App named **Ops Beacon**. Its live installation
+state must be verified from runtime configuration and database records;
+do not claim it is connected or deployed without a live check.
 
-The implemented flow discussed so far:
+The implemented flow:
 
 1.  The GitHub App authenticates using its App ID and private key.
 2.  An installation ID identifies the installation of the app on a
@@ -120,10 +120,9 @@ details.
     IDs.
 -   Never expose the private key to the browser or commit it to source
     control.
--   The current configuration was based on one installation ID. A
-    multi-user product should associate each authenticated Ops Beacon
-    user with their own authorized GitHub installation and enforce
-    ownership checks on every request.
+-   Installation IDs are associated with the authenticated Ops Beacon
+    user and stored in PostgreSQL.
+-   Repository and installation access must always enforce user ownership.
 -   Do not treat a single developer's installation ID as a universal
     production installation ID.
 
@@ -133,9 +132,9 @@ verification are needed before relying on webhooks.
 
 ## 5. Repository Scanning and Technology Discovery
 
-A planned early feature is a rule-based repository scanner.
+The repository includes an initial rule-based repository scanner.
 
-It should inspect repository contents and configuration to detect
+It inspects repository contents and configuration to detect
 evidence of technologies, such as:
 
 -   Programming languages and frameworks.
@@ -325,17 +324,15 @@ or running commands.
 
 A sensible sequence, subject to the actual repository state:
 
-1.  Verify and stabilize the existing GitHub integration.
-2.  Synchronize the Prisma schema, migrations, generated client, and
-    authentication code.
-3.  Build the initial rule-based repository scanner.
-4.  Extend the PostgreSQL data model and migrations for repositories,
-    integrations, deployments, and incidents.
-5.  Build the repository dashboard and detailed integration views.
-6.  Add GitHub webhooks and deployment event tracking.
-7.  Add logs, monitoring, incident detection, and cloud-cost visibility.
-8.  Add the AI incident copilot.
-9.  Add approved operational actions with audit trails and safeguards.
+1.  Reconcile and verify Google/GitHub OAuth callback behavior.
+2.  Reconcile Prisma migration history and verify fresh/existing database
+    migration paths.
+3.  Stabilize and expand repository detail and scan result views.
+4.  Expand scanner manifest and framework coverage.
+5.  Add GitHub webhooks and deployment event tracking.
+6.  Add logs, metrics, monitoring, and cloud-cost visibility.
+7.  Add incident correlation and the AI incident copilot.
+8.  Add approved operational actions with audit trails and safeguards.
 
 Do not build all integrations at once. Establish a clean integration
 interface and add providers incrementally.

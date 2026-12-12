@@ -4,23 +4,28 @@ Last updated: 2026-12-12
 
 ## Implemented
 
-- Next.js landing page, sign-in/sign-up UI, and initial repository scanner page.
-- Express 5 backend with health, authentication, and GitHub routes.
-- Email/password registration and login with JWTs.
-- Google OAuth start and callback flow.
-- PostgreSQL with Prisma 7, `@prisma/adapter-pg`, user-linked GitHub installations, repositories, scan history, and migration files.
-- GitHub App installation callback with short-lived, one-time state and per-user installation ownership.
-- Authenticated GitHub repository listing and read-only scan APIs.
-- Rule-based scanner for source-language file extensions, selected dependency manifests, package managers, containers, infrastructure paths, CI, and observability.
-- Google sign-in state/nonce verification, current-user endpoint, logout token-version invalidation, and user-linked Google identity.
+- Next.js landing page, sign-in/sign-up UI, OAuth callback pages, and repository scanner UI.
+- Express 5 backend with health, authentication, GitHub App, repository, scan, and Telegram modules.
+- Email/password registration and login with bcrypt password hashes and JWT access tokens.
+- Google OAuth handlers with state, nonce, ID-token verification, verified-email checks, and user linking.
+- GitHub OAuth handlers with state, code exchange, primary-email lookup, and user linking.
+- Logout with token-version invalidation and `/api/auth/me` for the current authenticated user.
+- PostgreSQL with Prisma 7 and `@prisma/adapter-pg`.
+- User-linked GitHub App installations and database-backed, short-lived installation state.
+- Authenticated repository listing and repository scan APIs.
+- Repository metadata persistence and per-repository scan history.
+- Rule-based scanner for languages, frameworks, dependencies, package managers, Docker, Compose, Kubernetes, Helm, Terraform, CI, cloud SDKs, databases, and observability configuration.
+- Project profile extraction from `package.json` and README content: project kind, purpose, runtime, scripts, entry points, dependencies, keywords, and README summary.
+- Telegram bot startup, private-owner command handling, in-memory service snapshots, and alert publication.
 
 ## Partially Implemented
 
-- Authentication: core routes and user-scoped GitHub ownership work, but refresh-token/session flows are incomplete.
-- GitHub integration: user-specific installations are supported; production callback configuration and an end-to-end live installation still need verification.
-- Repository scanning: the initial detector has limited manifest/framework coverage.
-- Prisma migration history: the scanner migration is applied on the development Neon branch, but the merged Google-auth migration also adds `isEmailVerified`. Preserve applied migrations and reconcile this overlap before deploying pending migrations.
-- Dashboard: the repository scanner page uses live API data; broader repository and integration views are not implemented.
+- OAuth callbacks: backend callbacks set HttpOnly access-token cookies and can redirect to `/repositories`, while the frontend callback pages also contain JSON access-token handling. Callback URLs and response style should remain consistent in each environment.
+- Authentication: refresh-token and session rotation flows are not implemented.
+- Repository scanning: detector and manifest coverage are limited, with repository tree and manifest limits enforced.
+- Telegram monitoring: alerts exist in memory, but there is no external telemetry collector or database-backed alert history.
+- Dashboard: repository and scan views exist, but broader deployment and integration views are not built.
+- Prisma migration history: migration overlap and deployment order must be reconciled, especially duplicate `isEmailVerified` changes across migration files.
 
 ## Not Implemented Yet
 
@@ -33,13 +38,14 @@ Last updated: 2026-12-12
 
 ## Intended Sequence
 
-1. Apply and verify the scanner migration on a development database branch.
-2. Verify GitHub App installation and scan flow end to end.
-3. Expand detector coverage and add repository detail views.
-4. Add webhooks and deployment event tracking.
-5. Add logs, monitoring, incidents, and cloud-cost data.
-6. Add the AI copilot.
-7. Add approval-gated operational actions and audit trails.
+1. Reconcile and verify Google/GitHub OAuth callback behavior.
+2. Reconcile Prisma migration history and verify fresh/existing database migration paths.
+3. Stabilize and expand repository detail and scan-result views.
+4. Expand scanner manifest and framework coverage.
+5. Add GitHub webhooks and deployment event tracking.
+6. Add logs, metrics, monitoring, and cloud-cost data.
+7. Add incident correlation and the AI incident copilot.
+8. Add approval-gated operational actions and audit trails.
 
 ## Infrastructure Note
 
