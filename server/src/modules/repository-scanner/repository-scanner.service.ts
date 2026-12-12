@@ -15,7 +15,7 @@ const MAX_MANIFESTS = 30;
 const MAX_MANIFEST_SIZE_BYTES = 64 * 1024;
 const SCANNER_VERSION = "1.0.0";
 
-const DEPENDENCY_MANIFESTS = new Set([
+const SCANNABLE_MANIFESTS = new Set([
   "package.json",
   "requirements.txt",
   "requirements-dev.txt",
@@ -25,6 +25,10 @@ const DEPENDENCY_MANIFESTS = new Set([
   "pom.xml",
   "composer.json",
   "gemfile",
+  "readme",
+  "readme.md",
+  "readme.txt",
+  "readme.rst",
 ]);
 
 function parseInstallationId(value: string): number {
@@ -36,7 +40,7 @@ function parseInstallationId(value: string): number {
 }
 
 function isDependencyManifest(path: string): boolean {
-  return DEPENDENCY_MANIFESTS.has(path.split("/").at(-1)?.toLowerCase() ?? "");
+  return SCANNABLE_MANIFESTS.has(path.split("/").at(-1)?.toLowerCase() ?? "");
 }
 
 function parseUpdatedAt(updatedAt: string | null): Date | null {
@@ -55,6 +59,19 @@ function toJsonResult(analysis: RepositoryScanResult): Prisma.InputJsonObject {
       evidence: technology.evidence,
     })),
     packageManagers: analysis.packageManagers,
+    projectProfile: {
+      projectName: analysis.projectProfile.projectName,
+      description: analysis.projectProfile.description,
+      intendedUse: analysis.projectProfile.intendedUse,
+      projectKind: analysis.projectProfile.projectKind,
+      runtime: analysis.projectProfile.runtime,
+      entryPoints: analysis.projectProfile.entryPoints,
+      scripts: analysis.projectProfile.scripts,
+      directDependencies: analysis.projectProfile.directDependencies,
+      devDependencies: analysis.projectProfile.devDependencies,
+      keywords: analysis.projectProfile.keywords,
+      readmeSummary: analysis.projectProfile.readmeSummary,
+    },
     filesConsidered: analysis.filesConsidered,
     manifestFilesRead: analysis.manifestFilesRead,
     manifestFilesSkipped: analysis.manifestFilesSkipped,
@@ -93,45 +110,53 @@ export async function listRepositoriesForUser(userId: number) {
     const installationId = parseInstallationId(installation.installationId);
     const { repositories } = await getInstallationRepositories(installationId);
 
-    for (const repository of repositories) {
-      const savedRepository = await prisma.repository.upsert({
-        where: {
-          installationId_githubRepositoryId: {
-            installationId: installation.installationId,
+    const savedRepositories = await Promise.all(
+      repositories.map((repository) =>
+        prisma.repository.upsert({
+          where: {
+            installationId_githubRepositoryId: {
+              installationId: installation.installationId,
+              githubRepositoryId: String(repository.id),
+            },
+          },
+          create: {
             githubRepositoryId: String(repository.id),
+            installationId: installation.installationId,
+            userId,
+            name: repository.name,
+            ownerLogin: repository.owner_login,
+            fullName: repository.full_name,
+            htmlUrl: repository.html_url,
+            isPrivate: repository.private,
+            defaultBranch: repository.default_branch,
+            language: repository.language,
+            githubUpdatedAt: parseUpdatedAt(repository.updated_at),
           },
-        },
-        create: {
-          githubRepositoryId: String(repository.id),
-          installationId: installation.installationId,
-          userId,
-          name: repository.name,
-          ownerLogin: repository.owner_login,
-          fullName: repository.full_name,
-          htmlUrl: repository.html_url,
-          isPrivate: repository.private,
-          defaultBranch: repository.default_branch,
-          language: repository.language,
-          githubUpdatedAt: parseUpdatedAt(repository.updated_at),
-        },
-        update: {
-          name: repository.name,
-          ownerLogin: repository.owner_login,
-          fullName: repository.full_name,
-          htmlUrl: repository.html_url,
-          isPrivate: repository.private,
-          defaultBranch: repository.default_branch,
-          language: repository.language,
-          githubUpdatedAt: parseUpdatedAt(repository.updated_at),
-        },
-        include: {
-          scans: {
-            orderBy: { scannedAt: "desc" },
-            take: 1,
+          update: {
+            name: repository.name,
+            ownerLogin: repository.owner_login,
+            fullName: repository.full_name,
+            htmlUrl: repository.html_url,
+            isPrivate: repository.private,
+            defaultBranch: repository.default_branch,
+            language: repository.language,
+            githubUpdatedAt: parseUpdatedAt(repository.updated_at),
           },
-        },
+          include: {
+            scans: {
+              orderBy: { scannedAt: "desc" },
+              take: 1,
+            },
+          },
+        }),
+      ),
+    );
+
+    for (let index = 0; index < repositories.length; index += 1) {
+      repositoryRecords.push({
+        repository: repositories[index]!,
+        savedRepository: savedRepositories[index]!,
       });
-      repositoryRecords.push({ repository, savedRepository });
     }
   }
 

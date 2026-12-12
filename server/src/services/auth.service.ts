@@ -314,6 +314,7 @@ export async function githubAuthStartHandler(
         );
         authorizationUrl.searchParams.set("client_id", clientId);
         authorizationUrl.searchParams.set("redirect_uri", redirectUri);
+        authorizationUrl.searchParams.set("scope", "user:email");
         authorizationUrl.searchParams.set("state", state);
 
         res.redirect(authorizationUrl.toString());
@@ -395,7 +396,7 @@ export async function githubAuthCallbackHandler(
             if (getErrorStatus(error) === 403) {
                 throw new AppError(
                     403,
-                    "Grant the GitHub App read access to user email addresses.",
+                    "Grant the GitHub OAuth app read access to user email addresses.",
                 );
             }
             throw error;

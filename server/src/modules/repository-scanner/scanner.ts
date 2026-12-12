@@ -17,9 +17,24 @@ export interface DetectedTechnology {
   evidence: string[];
 }
 
+export interface RepositoryProjectProfile {
+  projectName: string | null;
+  description: string | null;
+  intendedUse: string;
+  projectKind: string;
+  runtime: string[];
+  entryPoints: string[];
+  scripts: string[];
+  directDependencies: string[];
+  devDependencies: string[];
+  keywords: string[];
+  readmeSummary: string | null;
+}
+
 export interface RepositoryScanResult {
   technologies: DetectedTechnology[];
   packageManagers: string[];
+  projectProfile: RepositoryProjectProfile;
   filesConsidered: number;
   manifestFilesRead: string[];
   manifestFilesSkipped: number;
@@ -155,6 +170,118 @@ function packageNamesFromManifest(manifest: ScanManifest): string[] {
   }
 
   return [];
+}
+
+function readStringArray(value: unknown): string[] {
+  return Array.isArray(value)
+    ? value.filter((item): item is string => typeof item === "string")
+    : [];
+}
+
+function readStringRecordKeys(value: unknown): string[] {
+  return typeof value === "object" && value !== null
+    ? Object.keys(value).sort()
+    : [];
+}
+
+function readmeSummary(content: string): string | null {
+  const lines = content.replaceAll("\r", "").split("\n");
+  const paragraphs: string[] = [];
+  let current = "";
+
+  for (const line of lines) {
+    const trimmed = line.trim();
+    if (!trimmed) {
+      if (current) paragraphs.push(current);
+      current = "";
+      continue;
+    }
+    if (/^#{1,6}\s/.test(trimmed) || /^[-*`]|^(?:https?:|<)/i.test(trimmed)) continue;
+    current = current ? `${current} ${trimmed}` : trimmed;
+  }
+  if (current) paragraphs.push(current);
+
+  const summary = paragraphs.find((paragraph) => paragraph.length >= 40) ?? paragraphs[0];
+  if (!summary) return null;
+  return summary.length > 360 ? `${summary.slice(0, 357).trimEnd()}...` : summary;
+}
+
+function buildProjectProfile(
+  manifests: ScanManifest[],
+  paths: string[],
+): RepositoryProjectProfile {
+  const packageManifest = manifests.find((manifest) =>
+    normalizedPath(manifest.path) === "package.json" ||
+    normalizedPath(manifest.path).endsWith("/package.json")
+  );
+  let packageJson: Record<string, unknown> | null = null;
+
+  if (packageManifest) {
+    try {
+      const parsed: unknown = JSON.parse(packageManifest.content);
+      if (typeof parsed === "object" && parsed !== null) {
+        packageJson = parsed as Record<string, unknown>;
+      }
+    } catch {
+      packageJson = null;
+    }
+  }
+
+  const dependencies = readStringRecordKeys(packageJson?.dependencies);
+  const devDependencies = readStringRecordKeys(packageJson?.devDependencies);
+  const scripts = typeof packageJson?.scripts === "object" && packageJson.scripts !== null
+    ? Object.keys(packageJson.scripts).sort()
+    : [];
+  const engines = typeof packageJson?.engines === "object" && packageJson.engines !== null
+    ? packageJson.engines as Record<string, unknown>
+    : null;
+  const runtime: string[] = [];
+  if (engines?.node && typeof engines.node === "string") runtime.push(`Node.js ${engines.node}`);
+  if (engines?.python && typeof engines.python === "string") runtime.push(`Python ${engines.python}`);
+  if (!runtime.length && dependencies.includes("next")) runtime.push("Node.js");
+  if (!runtime.length && dependencies.includes("express")) runtime.push("Node.js");
+
+  const entryPoints = readStringArray(packageJson?.["bin"]);
+  if (typeof packageJson?.["bin"] === "string") entryPoints.push(packageJson["bin"]);
+  if (typeof packageJson?.main === "string") entryPoints.push(packageJson.main);
+
+  const normalizedPaths = paths.map(normalizedPath);
+  const hasNext = dependencies.includes("next") || normalizedPaths.some((path) => path.startsWith("app/") || path.startsWith("pages/"));
+  const hasReact = dependencies.includes("react") || dependencies.includes("react-dom");
+  const hasExpress = dependencies.includes("express") || dependencies.includes("fastify") || dependencies.includes("nestjs");
+  const hasPythonApi = normalizedPaths.some((path) => /(?:flask|fastapi|django)/.test(path));
+
+  let projectKind = "Library or general software project";
+  if (hasNext) projectKind = "Full-stack or web application";
+  else if (hasReact) projectKind = "Frontend web application";
+  else if (hasExpress) projectKind = "Backend API or server application";
+  else if (hasPythonApi) projectKind = "Python API or web application";
+  else if (dependencies.length === 0 && normalizedPaths.some((path) => path.endsWith("cli.ts") || path.endsWith("cli.js"))) projectKind = "Command-line tool";
+
+  const readme = manifests.find((manifest) => {
+    const basename = normalizedPath(manifest.path).split("/").at(-1) ?? "";
+    return /^readme(?:\.[^.]+)?$/i.test(basename);
+  });
+  const description = typeof packageJson?.description === "string" && packageJson.description.trim()
+    ? packageJson.description.trim()
+    : null;
+  const readmeText = readme ? readmeSummary(readme.content) : null;
+
+  return {
+    projectName: typeof packageJson?.name === "string" && packageJson.name.trim()
+      ? packageJson.name.trim()
+      : null,
+    description,
+    intendedUse: description ?? readmeText ?? "Repository purpose was not stated in package metadata or README.",
+    projectKind,
+    runtime,
+    entryPoints: [...new Set(entryPoints)],
+    scripts,
+    directDependencies: dependencies,
+    devDependencies,
+    keywords: readStringArray(packageJson?.keywords),
+    readmeSummary: readmeText,
+  };
 }
 
 function inferPackageManagers(paths: string[]): string[] {
@@ -306,6 +433,7 @@ export function scanRepositoryFiles(
   return {
     technologies,
     packageManagers: inferPackageManagers(paths),
+    projectProfile: buildProjectProfile(manifests, paths),
     filesConsidered: paths.length,
     manifestFilesRead,
     manifestFilesSkipped,

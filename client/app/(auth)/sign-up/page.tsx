@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState, type FormEvent } from 'react';
+import GitHubOAuthButton from '../../../components/GitHubOAuthButton';
 import { apiRequest } from '../../../lib/api';
 
 interface RegisterResponse {
@@ -44,6 +45,8 @@ export default function SignUpPage() {
           Ops Beacon
         </p>
         <h1 className="mb-6 text-3xl font-black uppercase tracking-tight">Create account</h1>
+        <GitHubOAuthButton />
+        <p className="my-4 text-center text-xs font-bold uppercase tracking-widest">or sign up with email</p>
         <form className="space-y-4" onSubmit={handleSubmit}>
           <label className="block text-sm font-bold">
             Name

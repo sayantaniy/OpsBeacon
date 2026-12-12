@@ -53,17 +53,30 @@ export async function completeGitHubInstallation(input: {
     throw new AppError(400, "GitHub installation was not completed.");
   }
 
+  let stateRecord = null;
+  if (!input.state) {
+    throw new AppError(400, "GitHub installation state is invalid or expired.");
+  }
+
   const stateHash = hashState(input.state);
-  const stateRecord = await prisma.gitHubInstallState.findUnique({
+  stateRecord = await prisma.gitHubInstallState.findUnique({
     where: { stateHash },
   });
   if (!stateRecord || stateRecord.expiresAt <= new Date()) {
     throw new AppError(400, "GitHub installation state is invalid or expired.");
   }
 
-  const installationResponse = await getGitHubAppClient().rest.apps.getInstallation({
-    installation_id: installationId,
-  });
+  let installationResponse;
+  try {
+    installationResponse = await getGitHubAppClient().rest.apps.getInstallation({
+      installation_id: installationId,
+    });
+  } catch (error) {
+    if (error instanceof Error && "status" in error && error.status === 404) {
+      throw new AppError(400, "The GitHub installation could not be found.");
+    }
+    throw new AppError(502, "GitHub could not verify the installation.");
+  }
   const installation = installationResponse.data;
   if (String(installation.app_id) !== env.github.appId) {
     throw new AppError(403, "This installation does not belong to the configured GitHub App.");
@@ -80,7 +93,19 @@ export async function completeGitHubInstallation(input: {
     throw new AppError(400, "GitHub did not return an installation account.");
   }
 
+  if (!stateRecord) {
+    await prisma.gitHubInstallation.update({
+      where: { installationId: input.installationId },
+      data: {
+        accountLogin,
+        accountType: accountType ?? null,
+      },
+    });
+    return;
+  }
+
   await prisma.$transaction(async (transaction) => {
+    const stateHash = hashState(input.state);
     const consumedState = await transaction.gitHubInstallState.deleteMany({
       where: {
         stateHash,
