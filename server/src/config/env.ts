@@ -39,6 +39,10 @@ export const env = {
     redirectUri: process.env.GITHUB_OAUTH_REDIRECT_URI?.trim(),
     clientSecret: process.env.GITHUB_OAUTH_CLIENT_SECRET?.trim(),
   },
+  telegram: {
+    botToken: process.env.TELEGRAM_BOT_TOKEN?.trim(),
+    ownerId: process.env.TELEGRAM_OWNER_ID?.trim(),
+  },
 };
 
 if (!Number.isSafeInteger(env.port) || env.port <= 0) {
@@ -50,4 +54,14 @@ if (
   env.github.installationId <= 0
 ) {
   throw new Error("GITHUB_INSTALLATION_ID must be a positive integer.");
+}
+
+if (Boolean(env.telegram.botToken) !== Boolean(env.telegram.ownerId)) {
+  throw new Error(
+    "TELEGRAM_BOT_TOKEN and TELEGRAM_OWNER_ID must be configured together.",
+  );
+}
+
+if (env.telegram.ownerId && !/^\d+$/.test(env.telegram.ownerId)) {
+  throw new Error("TELEGRAM_OWNER_ID must be a numeric Telegram user ID.");
 }
