@@ -18,11 +18,12 @@ export async function apiRequest<T>(
   path: string,
   options: ApiRequestOptions = {},
 ): Promise<T> {
-  const headers = new Headers(options.headers);
-  if (options.accessToken) {
-    headers.set('Authorization', `Bearer ${options.accessToken}`);
+  const { accessToken, ...requestOptions } = options;
+  const headers = new Headers(requestOptions.headers);
+  if (accessToken) {
+    headers.set('Authorization', `Bearer ${accessToken}`);
   }
-  if (options.body && !headers.has('Content-Type')) {
+  if (requestOptions.body && !headers.has('Content-Type')) {
     headers.set('Content-Type', 'application/json');
   }
 
@@ -32,7 +33,8 @@ export async function apiRequest<T>(
   let response: Response;
   try {
     response = await fetch(`${API_BASE_URL}${path}`, {
-      ...options,
+      ...requestOptions,
+      credentials: requestOptions.credentials ?? 'include',
       headers,
       signal: timeoutController.signal,
     });

@@ -3,7 +3,11 @@ import { prisma } from "../config/db.js";
 import { AppError } from "../errors/AppError.js";
 import { hashPassword } from "../shared/password.js";
 import type { RegisterInput } from "../validators/auth.validator.js";
-import { signAccessToken } from "../config/jwt.js";
+import {
+    ACCESS_TOKEN_COOKIE_NAME,
+    ACCESS_TOKEN_COOKIE_OPTIONS,
+    signAccessToken,
+} from "../config/jwt.js";
 import {OAuth2Client} from 'google-auth-library'
 import { Octokit } from "@octokit/rest";
 import type { NextFunction, Request, Response } from "express";
@@ -33,6 +37,11 @@ const githubOAuthCookieOptions = {
     sameSite: "lax" as const,
     path: "/api/auth",
 };
+
+function redirectOAuthUser(res: Response, accessToken: string): void {
+    res.cookie(ACCESS_TOKEN_COOKIE_NAME, accessToken, ACCESS_TOKEN_COOKIE_OPTIONS);
+    res.redirect(new URL("/repositories", env.clientUrl).toString());
+}
 
 function readCookie(req: Request, name: string): string | undefined {
     const prefix = `${name}=`;
@@ -419,17 +428,7 @@ export async function githubAuthCallbackHandler(
             tokenVersion: user.tokenVersion,
         });
 
-        res.status(200).json({
-            success: true,
-            data: {
-                accessToken,
-                user: {
-                    id: user.id,
-                    name: user.name,
-                    email: user.email,
-                },
-            },
-        });
+        redirectOAuthUser(res, accessToken);
     } catch (error) {
         next(error);
     }
@@ -498,17 +497,7 @@ export async function googleAuthCallbackHandler(
             tokenVersion: user.tokenVersion,
         });
 
-        res.status(200).json({
-            success: true,
-            data: {
-                accessToken,
-                user: {
-                    id: user.id,
-                    name: user.name,
-                    email: user.email,
-                },
-            },
-        });
+        redirectOAuthUser(res, accessToken);
     } catch (error) {
         next(error);
     }
@@ -531,6 +520,7 @@ export async function logoutHandler(
             data: { tokenVersion: { increment: 1 } },
         });
 
+        res.clearCookie(ACCESS_TOKEN_COOKIE_NAME, ACCESS_TOKEN_COOKIE_OPTIONS);
         res.status(200).json({
             success: true,
             message: "Logged out on all devices.",

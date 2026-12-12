@@ -1,7 +1,15 @@
 import type { Request, Response, NextFunction } from "express";
 import { AppError } from "../errors/AppError.js";
-import { verifyAccessToken } from "../config/jwt.js";
+import {
+    ACCESS_TOKEN_COOKIE_NAME,
+    readAccessTokenCookie,
+    verifyAccessToken,
+} from "../config/jwt.js";
 import { prisma } from "../config/db.js";
+import { env } from "../config/env.js";
+
+const clientOrigin = new URL(env.clientUrl).origin;
+const safeMethods = new Set(["GET", "HEAD", "OPTIONS"]);
 
 export async function authenticate(
     req: Request,
@@ -10,12 +18,25 @@ export async function authenticate(
 ): Promise<void> {
     try {
         const authHeader = req.headers.authorization;
+        const bearerToken = authHeader?.startsWith("Bearer ")
+            ? authHeader.slice("Bearer ".length).trim()
+            : undefined;
+        const cookieToken = readAccessTokenCookie(req.headers.cookie);
+        const token = bearerToken || cookieToken;
 
-        if (!authHeader?.startsWith("Bearer ")) {
+        if (!token) {
             throw new AppError(401, "Unauthorized");
         }
 
-        const token = authHeader.slice("Bearer ".length).trim();
+        if (
+            !bearerToken &&
+            cookieToken &&
+            !safeMethods.has(req.method) &&
+            req.get("origin") !== clientOrigin
+        ) {
+            throw new AppError(403, "Invalid request origin.");
+        }
+
         const payload = verifyAccessToken(token);
         const userId = Number(payload.userId);
 

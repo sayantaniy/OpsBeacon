@@ -9,6 +9,26 @@ export type TokenPayload = {
     tokenVersion: number;
 };
 
+export const ACCESS_TOKEN_COOKIE_NAME = "opsbeacon_access_token";
+export const ACCESS_TOKEN_COOKIE_OPTIONS = {
+    httpOnly: true,
+    secure: env.nodeEnv === "production",
+    sameSite: "lax" as const,
+    path: "/",
+};
+
+export function readAccessTokenCookie(
+    cookieHeader: string | undefined,
+): string | undefined {
+    const prefix = `${ACCESS_TOKEN_COOKIE_NAME}=`;
+    const cookie = cookieHeader
+        ?.split(";")
+        .map((part) => part.trim())
+        .find((part) => part.startsWith(prefix));
+
+    return cookie?.slice(prefix.length) || undefined;
+}
+
 export function signAccessToken(payload: TokenPayload): string {
     const options:SignOptions={
         expiresIn: env.jwtAccessExpiresIn as NonNullable<SignOptions["expiresIn"]>
