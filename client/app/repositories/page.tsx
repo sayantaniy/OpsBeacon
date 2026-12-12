@@ -5,6 +5,20 @@ import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { apiRequest, ApiRequestError } from '../../lib/api';
 
+interface ProjectProfile {
+  projectName: string | null;
+  description: string | null;
+  intendedUse: string;
+  projectKind: string;
+  runtime: string[];
+  entryPoints: string[];
+  scripts: string[];
+  directDependencies: string[];
+  devDependencies: string[];
+  keywords: string[];
+  readmeSummary: string | null;
+}
+
 interface ScanResult {
   technologies: {
     id: string;
@@ -14,6 +28,7 @@ interface ScanResult {
     evidence: string[];
   }[];
   packageManagers: string[];
+  projectProfile?: ProjectProfile;
   filesConsidered: number;
   manifestFilesRead: string[];
   manifestFilesSkipped: number;
@@ -326,6 +341,74 @@ function RepositoryCard({
               Some manifests could not be parsed: {result.unreadableManifests.join(', ')}
             </p>
           )}
+          {result.projectProfile && (
+            <div className="mt-5 grid gap-3 lg:grid-cols-[1.35fr_1fr]">
+              <section className="rounded-2xl border border-[#091316]/20 bg-white p-4">
+                <p className="text-xs font-black uppercase tracking-wide text-[#0D9488]">
+                  Project profile
+                </p>
+                <h4 className="mt-2 text-lg font-black">
+                  {result.projectProfile.projectName ?? repository.fullName}
+                </h4>
+                <p className="mt-2 text-sm leading-relaxed text-neutral-700">
+                  {result.projectProfile.intendedUse}
+                </p>
+                <div className="mt-4 flex flex-wrap gap-2">
+                  <span className="rounded-full bg-[#091316] px-3 py-1 text-xs font-bold text-white">
+                    {result.projectProfile.projectKind}
+                  </span>
+                  {result.projectProfile.runtime.map((runtime) => (
+                    <span key={runtime} className="rounded-full border border-[#091316]/20 px-3 py-1 text-xs font-bold">
+                      {runtime}
+                    </span>
+                  ))}
+                </div>
+              </section>
+
+              <section className="rounded-2xl border border-[#091316]/20 bg-[#F4F7F6] p-4">
+                <p className="text-xs font-black uppercase tracking-wide text-[#0D9488]">
+                  Commands and entry points
+                </p>
+                {result.projectProfile.scripts.length > 0 ? (
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {result.projectProfile.scripts.map((script) => (
+                      <code key={script} className="rounded-md border border-[#091316]/15 bg-white px-2 py-1 text-xs font-bold">
+                        {script}
+                      </code>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="mt-3 text-xs text-neutral-600">No package scripts detected.</p>
+                )}
+                {result.projectProfile.entryPoints.length > 0 && (
+                  <p className="mt-3 break-all text-xs text-neutral-600">
+                    Entry points: {result.projectProfile.entryPoints.join(', ')}
+                  </p>
+                )}
+              </section>
+
+              {result.projectProfile.directDependencies.length > 0 && (
+                <section className="rounded-2xl border border-[#091316]/20 bg-[#F4F7F6] p-4 lg:col-span-2">
+                  <p className="text-xs font-black uppercase tracking-wide text-[#0D9488]">
+                    Direct dependencies
+                  </p>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {result.projectProfile.directDependencies.slice(0, 24).map((dependency) => (
+                      <span key={dependency} className="rounded-full border border-[#091316]/20 bg-white px-3 py-1 text-xs font-semibold">
+                        {dependency}
+                      </span>
+                    ))}
+                  </div>
+                  {result.projectProfile.directDependencies.length > 24 && (
+                    <p className="mt-2 text-xs text-neutral-600">
+                      +{result.projectProfile.directDependencies.length - 24} more
+                    </p>
+                  )}
+                </section>
+              )}
+            </div>
+          )}
+
           {result.technologies.length > 0 ? (
             <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {result.technologies.map((technology) => (

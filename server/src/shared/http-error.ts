@@ -12,6 +12,7 @@ export const errorHandler: ErrorRequestHandler = (
 ) => {
   console.error("API error:", {
     name: error instanceof Error ? error.name : "UnknownError",
+    message: error instanceof Error ? error.message : "Unknown error",
     statusCode: error instanceof AppError ? error.statusCode : 500,
   });
 

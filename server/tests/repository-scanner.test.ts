@@ -33,6 +33,37 @@ test("detects languages, package managers, frameworks, and databases from eviden
   ]);
 });
 
+test("builds a project profile from package metadata and README purpose", () => {
+  const result = scanRepositoryFiles(
+    ["src/index.ts", "package.json", "README.md"],
+    [
+      {
+        path: "package.json",
+        content: JSON.stringify({
+          name: "ops-dashboard",
+          description: "A dashboard for monitoring deployments and infrastructure.",
+          engines: { node: ">=20" },
+          scripts: { dev: "next dev", build: "next build" },
+          dependencies: { next: "16", react: "19", pg: "8", prisma: "7" },
+          devDependencies: { typescript: "5" },
+          keywords: ["deployment", "monitoring"],
+        }),
+      },
+      {
+        path: "README.md",
+        content: "# Ops Dashboard\n\nA unified control room for software teams.",
+      },
+    ],
+  );
+
+  assert.equal(result.projectProfile.projectName, "ops-dashboard");
+  assert.equal(result.projectProfile.projectKind, "Full-stack or web application");
+  assert.deepEqual(result.projectProfile.runtime, ["Node.js >=20"]);
+  assert.deepEqual(result.projectProfile.scripts, ["build", "dev"]);
+  assert.deepEqual(result.projectProfile.directDependencies, ["next", "pg", "prisma", "react"]);
+  assert.equal(result.projectProfile.intendedUse, "A dashboard for monitoring deployments and infrastructure.");
+});
+
 test("does not mistake commented Python requirements for dependencies", () => {
   const result = scanRepositoryFiles(
     ["requirements.txt"],
