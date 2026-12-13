@@ -1,4 +1,3 @@
-
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
@@ -11,8 +10,6 @@ import { errorHandler } from "./shared/http-error.js";
 import metricsRoutes from "./routes/metrics.routes.js";
 
 const app = express();
-
-
 
 app.use(helmet());
 
@@ -30,7 +27,6 @@ app.get("/", (_req, res) => {
     message: "Ops Beacon API is running!",
   });
 });
-
 
 app.use(metricsRoutes);
 

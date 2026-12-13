@@ -27,10 +27,7 @@ export const env = {
   github: {
     appId: requiredEnv("GITHUB_APP_ID"),
     appSlug: process.env.GITHUB_APP_SLUG?.trim() || "",
-    privateKeyPath: resolve(
-      process.cwd(),
-      requiredEnv("GITHUB_PRIVATE_KEY_PATH"),
-    ),
+    privateKeyPath: resolve(process.cwd(), requiredEnv("GITHUB_PRIVATE_KEY_PATH")),
   },
   githubOAuth: {
     clientId: process.env.GITHUB_OAUTH_CLIENT_ID?.trim(),

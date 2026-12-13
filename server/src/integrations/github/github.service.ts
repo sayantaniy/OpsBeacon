@@ -1,4 +1,3 @@
-
 import { getGitHubClient } from "./github.client.js";
 
 export interface GitHubRepository {
@@ -13,20 +12,15 @@ export interface GitHubRepository {
   updated_at: string | null;
 }
 
-export async function getInstallationRepositories(
-  installationId: number,
-): Promise<{
+export async function getInstallationRepositories(installationId: number): Promise<{
   total_count: number;
   repositories: GitHubRepository[];
 }> {
   const octokit = getGitHubClient(installationId);
 
-  const repositories = await octokit.paginate(
-    octokit.rest.apps.listReposAccessibleToInstallation,
-    {
-      per_page: 100,
-    },
-  );
+  const repositories = await octokit.paginate(octokit.rest.apps.listReposAccessibleToInstallation, {
+    per_page: 100,
+  });
 
   return {
     total_count: repositories.length,

@@ -1,10 +1,6 @@
 import type { Telegraf } from "telegraf";
 import { WELCOME } from "./constants.js";
-import {
-  findServiceSnapshots,
-  getServiceSnapshots,
-  type ServiceSnapshot,
-} from "./monitoring.js";
+import { findServiceSnapshots, getServiceSnapshots, type ServiceSnapshot } from "./monitoring.js";
 
 function formatSnapshot(snapshot: ServiceSnapshot): string {
   const indicator = {
@@ -21,11 +17,7 @@ function formatSnapshot(snapshot: ServiceSnapshot): string {
   }
 
   if (snapshot.metrics && Object.keys(snapshot.metrics).length > 0) {
-    lines.push(
-      ...Object.entries(snapshot.metrics).map(
-        ([name, value]) => `${name}: ${value}`,
-      ),
-    );
+    lines.push(...Object.entries(snapshot.metrics).map(([name, value]) => `${name}: ${value}`));
   }
 
   if (snapshot.observedAt) {
@@ -47,9 +39,7 @@ function formatStatus(query: string): string {
       : "No service telemetry has been reported yet. Connect a service and publish its latest status before asking for a performance report.";
   }
 
-  const healthyCount = snapshots.filter(
-    (snapshot) => snapshot.status === "healthy",
-  ).length;
+  const healthyCount = snapshots.filter((snapshot) => snapshot.status === "healthy").length;
   const title =
     snapshots.length > 1
       ? `Latest status: ${healthyCount}/${snapshots.length} services healthy`

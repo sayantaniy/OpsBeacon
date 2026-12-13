@@ -2,14 +2,14 @@
 
 ## Structure
 
-| Component | Responsibility |
-| --- | --- |
-| `github.client.ts` | Creates cached GitHub App and installation-specific Octokit clients. |
-| `github.service.ts` | Fetches repositories accessible to a GitHub App installation. |
+| Component                        | Responsibility                                                          |
+| -------------------------------- | ----------------------------------------------------------------------- |
+| `github.client.ts`               | Creates cached GitHub App and installation-specific Octokit clients.    |
+| `github.service.ts`              | Fetches repositories accessible to a GitHub App installation.           |
 | `github-installation.service.ts` | Creates installation state and records installation ownership securely. |
-| `github.routes.ts` | Exposes install, callback, repository, and scan endpoints. |
-| Repository scanner | Reads authorized repository trees and selected manifests. |
-| Frontend repository page | Lists installations and repositories and displays saved scan results. |
+| `github.routes.ts`               | Exposes install, callback, repository, and scan endpoints.              |
+| Repository scanner               | Reads authorized repository trees and selected manifests.               |
+| Frontend repository page         | Lists installations and repositories and displays saved scan results.   |
 
 ## Authentication
 
