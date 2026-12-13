@@ -778,3 +778,12 @@ The backend is designed to retrieve repository metadata through the GitHub REST 
 This foundation will support the next major feature: a repository scanner that understands project technologies, dependencies, and deployment configurations.
 
 The longer-term objective is to evolve Ops Beacon into a unified platform for repository analysis, deployment monitoring, infrastructure visibility, and AI-assisted incident investigation.
+
+
+Note for self:(MKS)
+For OpsBeacon, since it isn’t deployed yet:
+
+One backend server: later, Nginx or Caddy in front of Express is a reasonable setup; you don’t need a load balancer yet.
+Multiple servers or containers: use a load balancer, such as an AWS ALB, to distribute traffic.
+Prometheus metrics: keep /metrics reachable only over a private network or restrict it at the proxy.
+One future detail: when Express is behind a proxy, configure trust proxy for the actual trusted proxy. Don’t blindly trust forwarded IP headers, or rate limiting may identify clients incorrectly. No need to set any of this up until you’re preparing deployment.
