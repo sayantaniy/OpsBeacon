@@ -4,16 +4,16 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState } from 'react';
-import Navbar from '../components/SiteHeader';
-import HeroSection from '../components/HeroSection';
-import IntegrationsSection from '../components/IntegrationsSection';
-import UnifiedDashboardShowcase from '../components/UnifiedDashboardShowcase';
-import HowItWorksSection from '../components/HowItWorksSection';
-import SecuritySection from '../components/SecuritySection';
-import FinalCtaSection from '../components/FinalCtaSection';
-import Footer from '../components/Footer';
-import InteractiveConnectModal from '../components/InteractiveConnectModal';
+import React, { useState } from "react";
+import Navbar from "../components/SiteHeader";
+import HeroSection from "../components/HeroSection";
+import IntegrationsSection from "../components/IntegrationsSection";
+import UnifiedDashboardShowcase from "../components/UnifiedDashboardShowcase";
+import HowItWorksSection from "../components/HowItWorksSection";
+import SecuritySection from "../components/SecuritySection";
+import FinalCtaSection from "../components/FinalCtaSection";
+import Footer from "../components/Footer";
+import InteractiveConnectModal from "../components/InteractiveConnectModal";
 
 export default function LandingPage() {
   const [isConnectModalOpen, setIsConnectModalOpen] = useState(false);

@@ -1,7 +1,7 @@
-import React from 'react';
-import { PillButton } from './ui/PillButton';
-import { SITE_CONTENT } from '../app/_data/landing';
-import { ArrowRight, Terminal } from 'lucide-react';
+import React from "react";
+import { PillButton } from "./ui/PillButton";
+import { SITE_CONTENT } from "../app/_data/landing";
+import { ArrowRight, Terminal } from "lucide-react";
 
 interface FinalCtaSectionProps {
   onOpenConnectModal: () => void;
@@ -11,11 +11,11 @@ export const FinalCtaSection: React.FC<FinalCtaSectionProps> = ({ onOpenConnectM
   return (
     <section className="relative w-full py-24 md:py-36 bg-[#F4F7F6] border-b-2 border-[#091316]/20 overflow-hidden">
       {/* Background Graphic Lines */}
-      <div 
-        className="absolute inset-0 pointer-events-none opacity-[0.04]" 
+      <div
+        className="absolute inset-0 pointer-events-none opacity-[0.04]"
         style={{
-          backgroundImage: 'radial-gradient(#091316 1.5px, transparent 1.5px)',
-          backgroundSize: '32px 32px'
+          backgroundImage: "radial-gradient(#091316 1.5px, transparent 1.5px)",
+          backgroundSize: "32px 32px",
         }}
       />
 
@@ -23,7 +23,6 @@ export const FinalCtaSection: React.FC<FinalCtaSectionProps> = ({ onOpenConnectM
         {/* Unboxed Kicker */}
         <div className="flex items-center gap-2 mb-6 text-xs sm:text-sm font-mono font-black uppercase tracking-widest text-[#0D9488]">
           <Terminal className="w-4 h-4" />
-          
         </div>
 
         {/* Massive Headline */}
@@ -46,7 +45,6 @@ export const FinalCtaSection: React.FC<FinalCtaSectionProps> = ({ onOpenConnectM
         >
           {SITE_CONTENT.finalCta.buttonText}
         </PillButton>
-        
       </div>
     </section>
   );

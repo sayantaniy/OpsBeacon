@@ -3,24 +3,24 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { PillButton } from './ui/PillButton';
-import { SITE_CONTENT } from '../app/_data/landing';
-import { scanRepositoryFiles, type DiscoveredService } from '../lib/stackScanner';
-import { 
-  CodeXml, 
-  Cloud, 
-  Box, 
-  Database, 
-  Server, 
-  AlertTriangle, 
-  Activity, 
-  Lock, 
+import React, { useState } from "react";
+import { useRouter } from "next/navigation";
+import { PillButton } from "./ui/PillButton";
+import { SITE_CONTENT } from "../app/_data/landing";
+import { scanRepositoryFiles, type DiscoveredService } from "../lib/stackScanner";
+import {
+  CodeXml,
+  Cloud,
+  Box,
+  Database,
+  Server,
+  AlertTriangle,
+  Activity,
+  Lock,
   RefreshCw,
   Search,
   KeyRound,
-} from 'lucide-react';
+} from "lucide-react";
 
 const ICONS: Record<string, React.ReactNode> = {
   Github: <CodeXml className="w-5 h-5" />,
@@ -35,7 +35,14 @@ const ICONS: Record<string, React.ReactNode> = {
 export const IntegrationsSection: React.FC = () => {
   const router = useRouter();
   const [scannedServices] = useState<DiscoveredService[]>(() => {
-    const initial = scanRepositoryFiles(['Dockerfile', 'aws.tf', 'prisma/schema.prisma', 'sentry.config.js', 'datadog.yaml', 'docker-compose.yml']);
+    const initial = scanRepositoryFiles([
+      "Dockerfile",
+      "aws.tf",
+      "prisma/schema.prisma",
+      "sentry.config.js",
+      "datadog.yaml",
+      "docker-compose.yml",
+    ]);
     return initial.services;
   });
   const [authorizedMap, setAuthorizedMap] = useState<Record<string, boolean>>({
@@ -49,25 +56,26 @@ export const IntegrationsSection: React.FC = () => {
   });
 
   const openScanner = () => {
-    router.push('/repositories');
+    router.push("/repositories");
   };
 
   const toggleAuth = (id: string) => {
-    setAuthorizedMap(prev => ({
+    setAuthorizedMap((prev) => ({
       ...prev,
       [id]: !prev[id],
     }));
   };
 
   return (
-    <section id="integrations" className="relative w-full py-20 md:py-28 bg-[#F4F7F6] border-b-2 border-[#091316]/20">
+    <section
+      id="integrations"
+      className="relative w-full py-20 md:py-28 bg-[#F4F7F6] border-b-2 border-[#091316]/20"
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <div className="max-w-3xl mb-12">
           <div className="flex items-center gap-2 mb-3 text-xs font-mono font-black uppercase tracking-widest text-[#0D9488]">
-            
             <span aria-hidden="true"></span>
-            
           </div>
           <h2 className="text-3xl sm:text-5xl md:text-6xl font-black uppercase tracking-tighter text-[#091316] leading-none mb-6 font-display">
             {SITE_CONTENT.integrations.header}
@@ -87,7 +95,6 @@ export const IntegrationsSection: React.FC = () => {
               >
                 <span className="shrink-0 text-[#0D9488]">{ICONS[item.iconName]}</span>
                 <span>{item.name}</span>
-                
               </div>
             ))}
           </div>
@@ -152,9 +159,9 @@ export const IntegrationsSection: React.FC = () => {
                   <div
                     key={service.id}
                     className={`p-5 rounded-2xl border-2 transition-all ${
-                      isAuthorized 
-                        ? 'border-[#091316] bg-white shadow-sm' 
-                        : 'border-[#091316]/30 bg-white/40 opacity-80'
+                      isAuthorized
+                        ? "border-[#091316] bg-white shadow-sm"
+                        : "border-[#091316]/30 bg-white/40 opacity-80"
                     }`}
                   >
                     <div className="flex items-center justify-between mb-3">
@@ -176,12 +183,12 @@ export const IntegrationsSection: React.FC = () => {
                         onClick={() => toggleAuth(service.id)}
                         className={`text-xs font-mono font-bold px-3.5 py-1.5 rounded-full border-2 transition-all cursor-pointer ${
                           isAuthorized
-                            ? 'bg-[#00D084] text-[#091316] border-[#091316] shadow-sm'
-                            : 'bg-white text-[#091316] border-[#091316]/60 hover:bg-[#091316] hover:text-[#00D084]'
+                            ? "bg-[#00D084] text-[#091316] border-[#091316] shadow-sm"
+                            : "bg-white text-[#091316] border-[#091316]/60 hover:bg-[#091316] hover:text-[#00D084]"
                         }`}
                         aria-label={`Toggle authorization for ${service.name}`}
                       >
-                        {isAuthorized ? 'AUTHORIZED' : 'AUTHORIZE'}
+                        {isAuthorized ? "AUTHORIZED" : "AUTHORIZE"}
                       </button>
                     </div>
 
@@ -202,7 +209,8 @@ export const IntegrationsSection: React.FC = () => {
 
             <div className="mt-6 pt-4 border-t border-[#091316]/15 flex flex-wrap items-center justify-between gap-4 text-xs font-bold text-[#091316]">
               <span className="text-neutral-700">
-                Demo-only toggles: {Object.values(authorizedMap).filter(Boolean).length} of {scannedServices.length} sample signals.
+                Demo-only toggles: {Object.values(authorizedMap).filter(Boolean).length} of{" "}
+                {scannedServices.length} sample signals.
               </span>
               <span className="font-mono text-[#0D9488]">
                 Connect GitHub to scan your authorized repositories.

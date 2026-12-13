@@ -3,13 +3,16 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React from 'react';
-import { motion } from 'motion/react';
-import { SITE_CONTENT } from '../app/_data/landing';
+import React from "react";
+import { motion } from "motion/react";
+import { SITE_CONTENT } from "../app/_data/landing";
 
 export const HowItWorksSection: React.FC = () => {
   return (
-    <section id="architecture" className="relative w-full py-20 md:py-28 bg-[#F4F7F6] border-b-2 border-[#091316]/20">
+    <section
+      id="architecture"
+      className="relative w-full py-20 md:py-28 bg-[#F4F7F6] border-b-2 border-[#091316]/20"
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <div className="max-w-3xl mb-16">
@@ -63,7 +66,10 @@ export const HowItWorksSection: React.FC = () => {
               {/* Bullet Points */}
               <div className="space-y-2.5 pt-4 border-t border-[#091316]/15">
                 {step.bullets.map((bullet, bIdx) => (
-                  <div key={bIdx} className="flex items-start gap-2 text-xs font-bold text-[#091316]">
+                  <div
+                    key={bIdx}
+                    className="flex items-start gap-2 text-xs font-bold text-[#091316]"
+                  >
                     <span className="w-1.5 h-1.5 rounded-full bg-[#00D084] mt-1.5 shrink-0" />
                     <span>{bullet}</span>
                   </div>

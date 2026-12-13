@@ -3,10 +3,10 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState } from 'react';
-import { PillButton } from './ui/PillButton';
-import { SITE_CONTENT } from '../app/_data/landing';
-import { CodeXml, AtSign, MessageSquare, Menu, X, ArrowUpRight } from 'lucide-react';
+import React, { useState } from "react";
+import { PillButton } from "./ui/PillButton";
+import { SITE_CONTENT } from "../app/_data/landing";
+import { CodeXml, AtSign, MessageSquare, Menu, X, ArrowUpRight } from "lucide-react";
 
 interface NavbarProps {
   onOpenConnectModal: () => void;
@@ -135,10 +135,22 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenConnectModal }) => {
           </nav>
           <div className="pt-2 flex items-center justify-between">
             <div className="flex items-center gap-4">
-              <a href="https://github.com" target="_blank" rel="noopener noreferrer" className="p-2 border border-black/40 rounded-full" aria-label="GitHub">
+              <a
+                href="https://github.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="p-2 border border-black/40 rounded-full"
+                aria-label="GitHub"
+              >
                 <CodeXml className="w-4 h-4" />
               </a>
-              <a href="https://twitter.com" target="_blank" rel="noopener noreferrer" className="p-2 border border-black/40 rounded-full" aria-label="Twitter">
+              <a
+                href="https://twitter.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="p-2 border border-black/40 rounded-full"
+                aria-label="Twitter"
+              >
                 <AtSign className="w-4 h-4" />
               </a>
             </div>

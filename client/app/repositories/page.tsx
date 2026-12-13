@@ -1,9 +1,9 @@
-'use client';
+"use client";
 
-import Link from 'next/link';
-import { useCallback, useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { apiRequest, ApiRequestError } from '../../lib/api';
+import Link from "next/link";
+import { useCallback, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { apiRequest, ApiRequestError } from "../../lib/api";
 
 interface ProjectProfile {
   projectName: string | null;
@@ -24,7 +24,7 @@ interface ScanResult {
     id: string;
     name: string;
     category: string;
-    status: 'detected';
+    status: "detected";
     evidence: string[];
   }[];
   packageManagers: string[];
@@ -84,40 +84,43 @@ export default function RepositoriesPage() {
   const router = useRouter();
   const [repositories, setRepositories] = useState<Repository[]>([]);
   const [installations, setInstallations] = useState<
-    RepositoryListResponse['data']['installations']
+    RepositoryListResponse["data"]["installations"]
   >([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isConnecting, setIsConnecting] = useState(false);
   const [scanningRepositoryId, setScanningRepositoryId] = useState<string | null>(null);
-  const [error, setError] = useState('');
+  const [error, setError] = useState("");
 
-  const loadRepositories = useCallback(async (token?: string) => {
-    setError('');
-    try {
-      const response = await apiRequest<RepositoryListResponse>(
-        '/api/github/repositories',
-        token ? { accessToken: token } : {},
-      );
-      setInstallations(response.data.installations);
-      setRepositories(response.data.repositories);
-    } catch (requestError) {
-      if (requestError instanceof ApiRequestError && requestError.statusCode === 401) {
-        sessionStorage.removeItem('opsbeacon.accessToken');
-        router.replace('/sign-in');
-        return;
+  const loadRepositories = useCallback(
+    async (token?: string) => {
+      setError("");
+      try {
+        const response = await apiRequest<RepositoryListResponse>(
+          "/api/github/repositories",
+          token ? { accessToken: token } : {},
+        );
+        setInstallations(response.data.installations);
+        setRepositories(response.data.repositories);
+      } catch (requestError) {
+        if (requestError instanceof ApiRequestError && requestError.statusCode === 401) {
+          sessionStorage.removeItem("opsbeacon.accessToken");
+          router.replace("/sign-in");
+          return;
+        }
+        setError(
+          requestError instanceof Error
+            ? requestError.message
+            : "Unable to load your repositories.",
+        );
+      } finally {
+        setIsLoading(false);
       }
-      setError(
-        requestError instanceof Error
-          ? requestError.message
-          : 'Unable to load your repositories.',
-      );
-    } finally {
-      setIsLoading(false);
-    }
-  }, [router]);
+    },
+    [router],
+  );
 
   useEffect(() => {
-    const token = sessionStorage.getItem('opsbeacon.accessToken');
+    const token = sessionStorage.getItem("opsbeacon.accessToken");
     const timer = window.setTimeout(() => {
       void loadRepositories(token ?? undefined);
     }, 0);
@@ -125,38 +128,38 @@ export default function RepositoriesPage() {
   }, [loadRepositories, router]);
 
   async function connectGitHub() {
-    const token = sessionStorage.getItem('opsbeacon.accessToken');
-    setError('');
+    const token = sessionStorage.getItem("opsbeacon.accessToken");
+    setError("");
     setIsConnecting(true);
     try {
-      const response = await apiRequest<InstallResponse>('/api/github/install', {
+      const response = await apiRequest<InstallResponse>("/api/github/install", {
         ...(token ? { accessToken: token } : {}),
       });
       window.location.assign(response.data.url);
     } catch (requestError) {
       if (requestError instanceof ApiRequestError && requestError.statusCode === 401) {
-        sessionStorage.removeItem('opsbeacon.accessToken');
-        router.replace('/sign-in');
+        sessionStorage.removeItem("opsbeacon.accessToken");
+        router.replace("/sign-in");
         return;
       }
       setError(
         requestError instanceof Error
           ? requestError.message
-          : 'Unable to start GitHub installation.',
+          : "Unable to start GitHub installation.",
       );
       setIsConnecting(false);
     }
   }
 
   async function scanRepository(repositoryId: string) {
-    const token = sessionStorage.getItem('opsbeacon.accessToken');
-    setError('');
+    const token = sessionStorage.getItem("opsbeacon.accessToken");
+    setError("");
     setScanningRepositoryId(repositoryId);
     try {
       const response = await apiRequest<ScanResponse>(
         `/api/github/repositories/${encodeURIComponent(repositoryId)}/scans`,
         {
-          method: 'POST',
+          method: "POST",
           ...(token ? { accessToken: token } : {}),
         },
       );
@@ -169,32 +172,28 @@ export default function RepositoriesPage() {
       );
     } catch (requestError) {
       if (requestError instanceof ApiRequestError && requestError.statusCode === 401) {
-        sessionStorage.removeItem('opsbeacon.accessToken');
-        router.replace('/sign-in');
+        sessionStorage.removeItem("opsbeacon.accessToken");
+        router.replace("/sign-in");
         return;
       }
-      setError(
-        requestError instanceof Error ? requestError.message : 'Repository scan failed.',
-      );
+      setError(requestError instanceof Error ? requestError.message : "Repository scan failed.");
     } finally {
       setScanningRepositoryId(null);
     }
   }
 
   async function signOut() {
-    const token = sessionStorage.getItem('opsbeacon.accessToken');
+    const token = sessionStorage.getItem("opsbeacon.accessToken");
 
     try {
-      await apiRequest('/api/auth/logout', {
-        method: 'POST',
+      await apiRequest("/api/auth/logout", {
+        method: "POST",
         ...(token ? { accessToken: token } : {}),
       });
-      sessionStorage.removeItem('opsbeacon.accessToken');
-      router.replace('/sign-in');
+      sessionStorage.removeItem("opsbeacon.accessToken");
+      router.replace("/sign-in");
     } catch (requestError) {
-      setError(
-        requestError instanceof Error ? requestError.message : 'Unable to sign out.',
-      );
+      setError(requestError instanceof Error ? requestError.message : "Unable to sign out.");
     }
   }
 
@@ -203,7 +202,10 @@ export default function RepositoriesPage() {
       <div className="mx-auto max-w-6xl">
         <header className="mb-10 flex flex-wrap items-center justify-between gap-4">
           <div>
-            <Link href="/" className="font-mono text-xs font-black uppercase tracking-widest text-[#0D9488]">
+            <Link
+              href="/"
+              className="font-mono text-xs font-black uppercase tracking-widest text-[#0D9488]"
+            >
               Ops Beacon
             </Link>
             <h1 className="mt-2 text-3xl font-black uppercase tracking-tight sm:text-4xl">
@@ -223,12 +225,13 @@ export default function RepositoriesPage() {
           <div>
             <h2 className="text-xl font-black">Connect GitHub</h2>
             <p className="mt-1 max-w-2xl text-sm text-neutral-700">
-              Install the Ops Beacon GitHub App on an account or organization to see
-              repositories you have authorized.
+              Install the Ops Beacon GitHub App on an account or organization to see repositories
+              you have authorized.
             </p>
             {installations.length > 0 && (
               <p className="mt-3 text-xs font-bold uppercase tracking-wide text-[#0D9488]">
-                Connected: {installations.map((installation) => installation.accountLogin).join(', ')}
+                Connected:{" "}
+                {installations.map((installation) => installation.accountLogin).join(", ")}
               </p>
             )}
           </div>
@@ -238,12 +241,15 @@ export default function RepositoriesPage() {
             onClick={() => void connectGitHub()}
             type="button"
           >
-            {isConnecting ? 'Opening GitHub…' : 'Add GitHub installation'}
+            {isConnecting ? "Opening GitHub…" : "Add GitHub installation"}
           </button>
         </section>
 
         {error && (
-          <p role="alert" className="mb-6 rounded-xl border border-red-300 bg-red-50 p-4 text-sm font-semibold text-red-800">
+          <p
+            role="alert"
+            className="mb-6 rounded-xl border border-red-300 bg-red-50 p-4 text-sm font-semibold text-red-800"
+          >
             {error}
           </p>
         )}
@@ -254,8 +260,8 @@ export default function RepositoriesPage() {
           <section className="rounded-3xl border-2 border-dashed border-[#091316]/40 bg-white/70 p-10 text-center">
             <h2 className="text-xl font-black">No GitHub installation linked yet</h2>
             <p className="mt-2 text-sm text-neutral-700">
-              Connect an installation above. Ops Beacon will only list repositories made
-              available to that installation.
+              Connect an installation above. Ops Beacon will only list repositories made available
+              to that installation.
             </p>
           </section>
         ) : repositories.length === 0 ? (
@@ -306,8 +312,9 @@ function RepositoryCard({
             {repository.fullName}
           </a>
           <p className="mt-2 text-xs font-semibold uppercase tracking-wide text-neutral-600">
-            {repository.isPrivate ? 'Private' : 'Public'} · Default branch: {repository.defaultBranch}
-            {repository.language ? ` · ${repository.language}` : ''}
+            {repository.isPrivate ? "Private" : "Public"} · Default branch:{" "}
+            {repository.defaultBranch}
+            {repository.language ? ` · ${repository.language}` : ""}
           </p>
         </div>
         <button
@@ -316,7 +323,7 @@ function RepositoryCard({
           onClick={onScan}
           type="button"
         >
-          {isScanning ? 'Scanning…' : result ? 'Scan again' : 'Scan repository'}
+          {isScanning ? "Scanning…" : result ? "Scan again" : "Scan repository"}
         </button>
       </div>
 
@@ -325,23 +332,24 @@ function RepositoryCard({
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="font-black uppercase tracking-wide">Detected stack</h3>
             <time className="text-xs text-neutral-600">
-              Last scanned {new Date(repository.latestScan?.scannedAt ?? '').toLocaleString()}
+              Last scanned {new Date(repository.latestScan?.scannedAt ?? "").toLocaleString()}
             </time>
           </div>
           <p className="mt-1 text-xs text-neutral-600">
             {result.filesConsidered} file paths inspected
             {result.packageManagers.length > 0
-              ? ` · Package managers: ${result.packageManagers.join(', ')}`
-              : ''}
+              ? ` · Package managers: ${result.packageManagers.join(", ")}`
+              : ""}
           </p>
           {result.manifestFilesSkipped > 0 && (
             <p className="mt-2 text-xs text-amber-800">
-              {result.manifestFilesSkipped} dependency manifest(s) were skipped because of scanner size limits.
+              {result.manifestFilesSkipped} dependency manifest(s) were skipped because of scanner
+              size limits.
             </p>
           )}
           {result.unreadableManifests.length > 0 && (
             <p className="mt-2 text-xs text-amber-800">
-              Some manifests could not be parsed: {result.unreadableManifests.join(', ')}
+              Some manifests could not be parsed: {result.unreadableManifests.join(", ")}
             </p>
           )}
           {result.projectProfile && (
@@ -361,7 +369,10 @@ function RepositoryCard({
                     {result.projectProfile.projectKind}
                   </span>
                   {result.projectProfile.runtime.map((runtime) => (
-                    <span key={runtime} className="rounded-full border border-[#091316]/20 px-3 py-1 text-xs font-bold">
+                    <span
+                      key={runtime}
+                      className="rounded-full border border-[#091316]/20 px-3 py-1 text-xs font-bold"
+                    >
                       {runtime}
                     </span>
                   ))}
@@ -375,7 +386,10 @@ function RepositoryCard({
                 {result.projectProfile.scripts.length > 0 ? (
                   <div className="mt-3 flex flex-wrap gap-2">
                     {result.projectProfile.scripts.map((script) => (
-                      <code key={script} className="rounded-md border border-[#091316]/15 bg-white px-2 py-1 text-xs font-bold">
+                      <code
+                        key={script}
+                        className="rounded-md border border-[#091316]/15 bg-white px-2 py-1 text-xs font-bold"
+                      >
                         {script}
                       </code>
                     ))}
@@ -385,7 +399,7 @@ function RepositoryCard({
                 )}
                 {result.projectProfile.entryPoints.length > 0 && (
                   <p className="mt-3 break-all text-xs text-neutral-600">
-                    Entry points: {result.projectProfile.entryPoints.join(', ')}
+                    Entry points: {result.projectProfile.entryPoints.join(", ")}
                   </p>
                 )}
               </section>
@@ -397,7 +411,10 @@ function RepositoryCard({
                   </p>
                   <div className="mt-3 flex flex-wrap gap-2">
                     {result.projectProfile.directDependencies.slice(0, 24).map((dependency) => (
-                      <span key={dependency} className="rounded-full border border-[#091316]/20 bg-white px-3 py-1 text-xs font-semibold">
+                      <span
+                        key={dependency}
+                        className="rounded-full border border-[#091316]/20 bg-white px-3 py-1 text-xs font-semibold"
+                      >
                         {dependency}
                       </span>
                     ))}
@@ -415,13 +432,16 @@ function RepositoryCard({
           {result.technologies.length > 0 ? (
             <ul className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {result.technologies.map((technology) => (
-                <li key={technology.id} className="rounded-2xl border border-[#091316]/20 bg-[#F4F7F6] p-3">
+                <li
+                  key={technology.id}
+                  className="rounded-2xl border border-[#091316]/20 bg-[#F4F7F6] p-3"
+                >
                   <p className="font-bold">{technology.name}</p>
                   <p className="text-xs uppercase text-neutral-600">
                     Detected · {technology.category}
                   </p>
                   <p className="mt-2 break-all text-xs text-neutral-600">
-                    Evidence: {technology.evidence.join(', ')}
+                    Evidence: {technology.evidence.join(", ")}
                   </p>
                 </li>
               ))}
@@ -432,12 +452,14 @@ function RepositoryCard({
             </p>
           )}
           <p className="mt-4 text-xs text-neutral-500">
-            Detected means repository evidence only; it does not mean a service is connected or healthy.
+            Detected means repository evidence only; it does not mean a service is connected or
+            healthy.
           </p>
         </div>
       ) : (
         <p className="mt-4 text-sm text-neutral-600">
-          Scans repository file paths and selected dependency manifests. Source files and manifest contents are not saved.
+          Scans repository file paths and selected dependency manifests. Source files and manifest
+          contents are not saved.
         </p>
       )}
     </article>

@@ -3,15 +3,14 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React from 'react';
-import { SITE_CONTENT } from '../app/_data/landing';
-import { Terminal, Bell } from 'lucide-react';
+import React from "react";
+import { SITE_CONTENT } from "../app/_data/landing";
+import { Terminal, Bell } from "lucide-react";
 
 export const Footer: React.FC = () => {
   return (
     <footer id="docs" className="w-full bg-[#061114] text-[#00D084] border-t-2 border-[#091316]">
       {/* Upper Announcement Ribbon */}
-      
 
       {/* Main Footer Grid */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
@@ -28,7 +27,8 @@ export const Footer: React.FC = () => {
             </div>
 
             <p className="text-xs sm:text-sm text-neutral-300 font-medium max-w-sm leading-relaxed">
-              The unified deployment & monitoring platform for full-stack developers. Read-only by default, human approval for every production action.
+              The unified deployment & monitoring platform for full-stack developers. Read-only by
+              default, human approval for every production action.
             </p>
 
             <div className="pt-2 text-[11px] font-mono text-neutral-500">

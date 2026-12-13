@@ -1,11 +1,11 @@
-'use client';
+"use client";
 
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import { useState, type FormEvent } from 'react';
-import GitHubOAuthButton from '../../../components/GitHubOAuthButton';
-import GoogleOAuthButton from '../../../components/GoogleOAuthButton';
-import { apiRequest } from '../../../lib/api';
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState, type FormEvent } from "react";
+import GitHubOAuthButton from "../../../components/GitHubOAuthButton";
+import GoogleOAuthButton from "../../../components/GoogleOAuthButton";
+import { apiRequest } from "../../../lib/api";
 
 interface RegisterResponse {
   service: boolean;
@@ -14,26 +14,24 @@ interface RegisterResponse {
 
 export default function SignUpPage() {
   const router = useRouter();
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setError('');
+    setError("");
     setIsSubmitting(true);
     try {
-      await apiRequest<RegisterResponse>('/api/auth/register', {
-        method: 'POST',
+      await apiRequest<RegisterResponse>("/api/auth/register", {
+        method: "POST",
         body: JSON.stringify({ name, email, password }),
       });
-      router.push('/sign-in?registered=1');
+      router.push("/sign-in?registered=1");
     } catch (requestError) {
-      setError(
-        requestError instanceof Error ? requestError.message : 'Unable to create account.',
-      );
+      setError(requestError instanceof Error ? requestError.message : "Unable to create account.");
     } finally {
       setIsSubmitting(false);
     }
@@ -50,7 +48,9 @@ export default function SignUpPage() {
           <GoogleOAuthButton />
           <GitHubOAuthButton />
         </div>
-        <p className="my-4 text-center text-xs font-bold uppercase tracking-widest">or sign up with email</p>
+        <p className="my-4 text-center text-xs font-bold uppercase tracking-widest">
+          or sign up with email
+        </p>
         <form className="space-y-4" onSubmit={handleSubmit}>
           <label className="block text-sm font-bold">
             Name
@@ -88,18 +88,24 @@ export default function SignUpPage() {
               value={password}
             />
           </label>
-          {error && <p role="alert" className="text-sm font-semibold text-red-700">{error}</p>}
+          {error && (
+            <p role="alert" className="text-sm font-semibold text-red-700">
+              {error}
+            </p>
+          )}
           <button
             className="w-full rounded-full border-2 border-[#091316] bg-[#00D084] px-5 py-3 font-black uppercase disabled:opacity-60"
             disabled={isSubmitting}
             type="submit"
           >
-            {isSubmitting ? 'Creating account…' : 'Create account'}
+            {isSubmitting ? "Creating account…" : "Create account"}
           </button>
         </form>
         <p className="mt-5 text-sm">
-          Already registered?{' '}
-          <Link className="font-bold underline" href="/sign-in">Sign in</Link>
+          Already registered?{" "}
+          <Link className="font-bold underline" href="/sign-in">
+            Sign in
+          </Link>
         </p>
       </section>
     </main>

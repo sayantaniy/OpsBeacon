@@ -3,10 +3,10 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React from 'react';
-import { PillButton } from './ui/PillButton';
-import { SITE_CONTENT } from '../app/_data/landing';
-import { Check, ShieldCheck, Lock, FileKey2 } from 'lucide-react';
+import React from "react";
+import { PillButton } from "./ui/PillButton";
+import { SITE_CONTENT } from "../app/_data/landing";
+import { Check, ShieldCheck, Lock, FileKey2 } from "lucide-react";
 
 interface SecuritySectionProps {
   onOpenConnectModal: () => void;
@@ -14,7 +14,10 @@ interface SecuritySectionProps {
 
 export const SecuritySection: React.FC<SecuritySectionProps> = ({ onOpenConnectModal }) => {
   return (
-    <section id="security" className="relative w-full py-24 md:py-32 bg-[#061114] text-white border-b-2 border-[#091316]">
+    <section
+      id="security"
+      className="relative w-full py-24 md:py-32 bg-[#061114] text-white border-b-2 border-[#091316]"
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
           {/* Left Column: Mint Green Heading, Manifesto & CTA */}
@@ -33,19 +36,11 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({ onOpenConnectM
             </p>
 
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 w-full sm:w-auto">
-              <PillButton
-                variant="mint"
-                size="lg"
-                onClick={onOpenConnectModal}
-              >
+              <PillButton variant="mint" size="lg" onClick={onOpenConnectModal}>
                 {SITE_CONTENT.security.cta}
               </PillButton>
 
-              <PillButton
-                variant="dark-ghost"
-                size="lg"
-                href="#docs"
-              >
+              <PillButton variant="dark-ghost" size="lg" href="#docs">
                 Read Specification
               </PillButton>
             </div>
@@ -66,10 +61,7 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({ onOpenConnectM
           {/* Right Column: List of Security Pillars with Mint Green Checkmarks */}
           <div className="lg:col-span-6 min-w-0 divide-y divide-neutral-800">
             {SITE_CONTENT.security.pillars.map((pillar, idx) => (
-              <div
-                key={idx}
-                className="py-8 first:pt-0 last:pb-0 group"
-              >
+              <div key={idx} className="py-8 first:pt-0 last:pb-0 group">
                 <div className="flex items-start gap-4">
                   <div className="w-7 h-7 rounded-full bg-[#00D084] text-[#061114] flex items-center justify-center shrink-0 mt-1 shadow-md">
                     <Check className="w-4 h-4 stroke-[3]" />
@@ -82,9 +74,7 @@ export const SecuritySection: React.FC<SecuritySectionProps> = ({ onOpenConnectM
                     <p className="text-sm sm:text-base text-neutral-300 font-medium leading-relaxed">
                       {pillar.description}
                     </p>
-                    <div className="pt-2 text-xs font-mono text-[#2DD4BF]">
-                      → {pillar.details}
-                    </div>
+                    <div className="pt-2 text-xs font-mono text-[#2DD4BF]">→ {pillar.details}</div>
                   </div>
                 </div>
               </div>

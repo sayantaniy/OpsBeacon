@@ -3,52 +3,55 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
-import { PillButton } from './ui/PillButton';
-import { SITE_CONTENT } from '../app/_data/landing';
-import { 
-  AlertCircle, 
-  CheckCircle, 
-  GitCommit, 
-  Database, 
-  Activity, 
-  RotateCcw, 
-  UserCheck, 
+import React, { useState } from "react";
+import { motion, AnimatePresence } from "motion/react";
+import { PillButton } from "./ui/PillButton";
+import { SITE_CONTENT } from "../app/_data/landing";
+import {
+  AlertCircle,
+  CheckCircle,
+  GitCommit,
+  Database,
+  Activity,
+  RotateCcw,
+  UserCheck,
   XCircle,
-  Sparkles
-} from 'lucide-react';
+  Sparkles,
+} from "lucide-react";
 
 export const UnifiedDashboardShowcase: React.FC = () => {
-  const [incidentStatus, setIncidentStatus] = useState<'pending' | 'approved' | 'rejected'>('pending');
+  const [incidentStatus, setIncidentStatus] = useState<"pending" | "approved" | "rejected">(
+    "pending",
+  );
   const [isProcessing, setIsProcessing] = useState(false);
-  const [activeTab, setActiveTab] = useState<'timeline' | 'topology' | 'evidence'>('timeline');
+  const [activeTab, setActiveTab] = useState<"timeline" | "topology" | "evidence">("timeline");
 
   const handleApprove = () => {
     setIsProcessing(true);
     setTimeout(() => {
-      setIncidentStatus('approved');
+      setIncidentStatus("approved");
       setIsProcessing(false);
     }, 600);
   };
 
   const handleReject = () => {
-    setIncidentStatus('rejected');
+    setIncidentStatus("rejected");
   };
 
   const handleResetDemo = () => {
-    setIncidentStatus('pending');
+    setIncidentStatus("pending");
   };
 
   return (
-    <section id="platform" className="relative w-full py-20 md:py-28 bg-[#F4F7F6] border-b-2 border-[#091316]/20">
+    <section
+      id="platform"
+      className="relative w-full py-20 md:py-28 bg-[#F4F7F6] border-b-2 border-[#091316]/20"
+    >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
         <div className="max-w-3xl mb-12">
           <div className="flex items-center gap-2 mb-3 text-xs font-mono font-black uppercase tracking-widest text-[#0D9488]">
-           
             <span aria-hidden="true"></span>
-            
           </div>
           <h2 className="text-3xl sm:text-5xl md:text-6xl font-black uppercase tracking-tighter text-[#091316] leading-none mb-6 font-display">
             {SITE_CONTENT.dashboardShowcase.header}
@@ -76,17 +79,21 @@ export const UnifiedDashboardShowcase: React.FC = () => {
             {/* View Selector Tabs */}
             <div className="flex items-center gap-1 bg-black/60 p-1 rounded-full border border-neutral-700 text-xs font-mono">
               <button
-                onClick={() => setActiveTab('timeline')}
+                onClick={() => setActiveTab("timeline")}
                 className={`px-3.5 py-1 rounded-full font-bold transition-colors cursor-pointer ${
-                  activeTab === 'timeline' ? 'bg-[#00D084] text-[#091316]' : 'text-neutral-400 hover:text-white'
+                  activeTab === "timeline"
+                    ? "bg-[#00D084] text-[#091316]"
+                    : "text-neutral-400 hover:text-white"
                 }`}
               >
                 Incident Timeline
               </button>
               <button
-                onClick={() => setActiveTab('evidence')}
+                onClick={() => setActiveTab("evidence")}
                 className={`px-3.5 py-1 rounded-full font-bold transition-colors cursor-pointer ${
-                  activeTab === 'evidence' ? 'bg-[#00D084] text-[#091316]' : 'text-neutral-400 hover:text-white'
+                  activeTab === "evidence"
+                    ? "bg-[#00D084] text-[#091316]"
+                    : "text-neutral-400 hover:text-white"
                 }`}
               >
                 AI Evidence Map
@@ -108,9 +115,7 @@ export const UnifiedDashboardShowcase: React.FC = () => {
                   <p className="text-3xl sm:text-4xl font-black text-[#091316] font-display tracking-tight tabular-nums mb-1">
                     {metric.value}
                   </p>
-                  <p className="text-xs font-bold text-[#0D9488]">
-                    {metric.change}
-                  </p>
+                  <p className="text-xs font-bold text-[#0D9488]">{metric.change}</p>
                 </div>
               ))}
             </div>
@@ -148,15 +153,19 @@ export const UnifiedDashboardShowcase: React.FC = () => {
                     <span className="font-mono text-xs font-black uppercase text-[#091316]">
                       MULTI-SERVICE CORRELATED SIGNALS
                     </span>
-                    <span className="text-[11px] font-mono text-[#0D9488] font-bold">3 SIGNALS TIED</span>
+                    <span className="text-[11px] font-mono text-[#0D9488] font-bold">
+                      3 SIGNALS TIED
+                    </span>
                   </div>
 
                   <div className="space-y-2.5">
                     <div className="flex items-start gap-2.5 text-xs text-[#091316] font-semibold bg-white p-3 rounded-xl border border-[#091316]/15 shadow-2xs">
                       <GitCommit className="w-4 h-4 text-purple-600 shrink-0 mt-0.5" />
                       <div>
-                        <span className="font-bold">GitHub Actions:</span> Commit{' '}
-                        <code className="bg-[#091316]/10 px-1 py-0.5 rounded font-mono text-[11px]">#7b4f9e</code>{' '}
+                        <span className="font-bold">GitHub Actions:</span> Commit{" "}
+                        <code className="bg-[#091316]/10 px-1 py-0.5 rounded font-mono text-[11px]">
+                          #7b4f9e
+                        </code>{" "}
                         &quot;Optimize query indexing&quot; deployed to production 4m ago.
                       </div>
                     </div>
@@ -164,14 +173,23 @@ export const UnifiedDashboardShowcase: React.FC = () => {
                     <div className="flex items-start gap-2.5 text-xs text-[#091316] font-semibold bg-white p-3 rounded-xl border border-[#091316]/15 shadow-2xs">
                       <Database className="w-4 h-4 text-blue-600 shrink-0 mt-0.5" />
                       <div>
-                        <span className="font-bold">PostgreSQL Engine:</span> Connection pool saturated at 98%. Lock contention on table <code className="bg-[#091316]/10 px-1 py-0.5 rounded font-mono text-[11px]">orders_v2</code>.
+                        <span className="font-bold">PostgreSQL Engine:</span> Connection pool
+                        saturated at 98%. Lock contention on table{" "}
+                        <code className="bg-[#091316]/10 px-1 py-0.5 rounded font-mono text-[11px]">
+                          orders_v2
+                        </code>
+                        .
                       </div>
                     </div>
 
                     <div className="flex items-start gap-2.5 text-xs text-[#091316] font-semibold bg-white p-3 rounded-xl border border-[#091316]/15 shadow-2xs">
                       <Activity className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
                       <div>
-                        <span className="font-bold">Sentry Telemetry:</span> 14 occurrences of <code className="bg-[#091316]/10 px-1 py-0.5 rounded font-mono text-[11px]">QueryTimeoutException</code> in checkout_controller.ts.
+                        <span className="font-bold">Sentry Telemetry:</span> 14 occurrences of{" "}
+                        <code className="bg-[#091316]/10 px-1 py-0.5 rounded font-mono text-[11px]">
+                          QueryTimeoutException
+                        </code>{" "}
+                        in checkout_controller.ts.
                       </div>
                     </div>
                   </div>
@@ -197,7 +215,10 @@ export const UnifiedDashboardShowcase: React.FC = () => {
                   {/* Recommendation Text */}
                   <div className="mb-5 space-y-3">
                     <p className="text-xs sm:text-sm text-neutral-200 leading-relaxed">
-                      Missing index creation concurrently locked the primary table. Rollback to stable release <span className="text-[#00D084] font-mono font-bold">v2.14.0</span> will immediately release table locks without data loss.
+                      Missing index creation concurrently locked the primary table. Rollback to
+                      stable release{" "}
+                      <span className="text-[#00D084] font-mono font-bold">v2.14.0</span> will
+                      immediately release table locks without data loss.
                     </p>
 
                     <div className="p-3 bg-neutral-900 border border-neutral-800 rounded-xl text-xs font-mono space-y-1">
@@ -215,13 +236,14 @@ export const UnifiedDashboardShowcase: React.FC = () => {
                       <span>HUMAN APPROVAL REQUIRED</span>
                     </div>
                     <p className="text-xs text-neutral-300 leading-normal">
-                      Security policy prohibits autonomous production writes. An authorized engineer must sign off to execute this rollback.
+                      Security policy prohibits autonomous production writes. An authorized engineer
+                      must sign off to execute this rollback.
                     </p>
                   </div>
 
                   {/* Interactive Status & Action Buttons */}
                   <AnimatePresence mode="wait">
-                    {incidentStatus === 'pending' && (
+                    {incidentStatus === "pending" && (
                       <motion.div
                         key="pending"
                         initial={{ opacity: 0 }}
@@ -235,9 +257,13 @@ export const UnifiedDashboardShowcase: React.FC = () => {
                           onClick={handleApprove}
                           disabled={isProcessing}
                           className="w-full justify-center"
-                          icon={<RotateCcw className={`w-4 h-4 ${isProcessing ? 'animate-spin' : ''}`} />}
+                          icon={
+                            <RotateCcw
+                              className={`w-4 h-4 ${isProcessing ? "animate-spin" : ""}`}
+                            />
+                          }
                         >
-                          {isProcessing ? 'Signing Authorization...' : 'Approve Rollback & Restart'}
+                          {isProcessing ? "Signing Authorization..." : "Approve Rollback & Restart"}
                         </PillButton>
 
                         <button
@@ -249,7 +275,7 @@ export const UnifiedDashboardShowcase: React.FC = () => {
                       </motion.div>
                     )}
 
-                    {incidentStatus === 'approved' && (
+                    {incidentStatus === "approved" && (
                       <motion.div
                         key="approved"
                         initial={{ opacity: 0, scale: 0.95 }}
@@ -273,7 +299,7 @@ export const UnifiedDashboardShowcase: React.FC = () => {
                       </motion.div>
                     )}
 
-                    {incidentStatus === 'rejected' && (
+                    {incidentStatus === "rejected" && (
                       <motion.div
                         key="rejected"
                         initial={{ opacity: 0, scale: 0.95 }}
