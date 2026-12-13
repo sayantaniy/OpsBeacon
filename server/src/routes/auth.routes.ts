@@ -11,10 +11,19 @@ import {
 } from "../services/auth.service.js";
 import { registerSchema } from "../validators/auth.validator.js";
 import { authenticate } from "../middlewares/auth.middleware.js";
+import { rateLimit } from "express-rate-limit";
 
 const authRouter = Router();
 
-authRouter.post("/register",async(req,res,next)=>{
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 20,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: "Too many authentication requests. Please try again later.",
+});
+
+authRouter.post("/register", authLimiter, async(req,res,next)=>{
     try {
         const parsed = registerSchema.safeParse(req.body);
         if (!parsed.success) {
@@ -37,7 +46,7 @@ authRouter.post("/register",async(req,res,next)=>{
     }
 });
 
-authRouter.post("/login",async(req,res,next)=>{
+authRouter.post("/login", authLimiter, async(req,res,next)=>{
     try {
         const {email,password}=req.body;
 
