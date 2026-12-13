@@ -47,6 +47,10 @@ jobs:
           cache-dependency-path: server/package-lock.json
       - name: Install dependencies
         run: npm ci
+      - name: Generate Prisma client
+        run: npx prisma generate --config prisma7.config.ts
+        env:
+          DATABASE_URL: postgresql://localhost:5432/opsbeacon?schema=public
       - name: Run ESLint
         run: npm run lint
       - name: Run tests
