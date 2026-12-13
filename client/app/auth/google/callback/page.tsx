@@ -1,9 +1,9 @@
-'use client';
+"use client";
 
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
-import { apiRequest } from '../../../../lib/api';
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { apiRequest } from "../../../../lib/api";
 
 interface GoogleAuthResponse {
   data: { accessToken: string };
@@ -12,7 +12,7 @@ interface GoogleAuthResponse {
 export default function GoogleCallbackPage() {
   const router = useRouter();
   const callbackStarted = useRef(false);
-  const [error, setError] = useState('');
+  const [error, setError] = useState("");
 
   useEffect(() => {
     if (callbackStarted.current) return;
@@ -20,7 +20,7 @@ export default function GoogleCallbackPage() {
 
     const callbackParams = new URLSearchParams();
     const searchParams = new URLSearchParams(window.location.search);
-    for (const key of ['code', 'state', 'error']) {
+    for (const key of ["code", "state", "error"]) {
       const value = searchParams.get(key);
       if (value) callbackParams.set(key, value);
     }
@@ -29,20 +29,20 @@ export default function GoogleCallbackPage() {
       try {
         const response = await apiRequest<GoogleAuthResponse>(
           `/api/auth/google/callback?${callbackParams.toString()}`,
-          { credentials: 'include' },
+          { credentials: "include" },
         );
 
         if (!response.data?.accessToken) {
-          throw new Error('Google sign-in did not return an access token.');
+          throw new Error("Google sign-in did not return an access token.");
         }
 
-        sessionStorage.setItem('opsbeacon.accessToken', response.data.accessToken);
-        router.replace('/repositories');
+        sessionStorage.setItem("opsbeacon.accessToken", response.data.accessToken);
+        router.replace("/repositories");
       } catch (requestError) {
         setError(
           requestError instanceof Error
             ? requestError.message
-            : 'Unable to complete Google sign-in.',
+            : "Unable to complete Google sign-in.",
         );
       }
     }
@@ -59,8 +59,12 @@ export default function GoogleCallbackPage() {
         <h1 className="mb-4 text-3xl font-black uppercase tracking-tight">Google sign-in</h1>
         {error ? (
           <>
-            <p role="alert" className="mb-5 text-sm font-semibold text-red-700">{error}</p>
-            <Link className="font-bold underline" href="/sign-in">Return to sign in</Link>
+            <p role="alert" className="mb-5 text-sm font-semibold text-red-700">
+              {error}
+            </p>
+            <Link className="font-bold underline" href="/sign-in">
+              Return to sign in
+            </Link>
           </>
         ) : (
           <p role="status">Completing sign-in…</p>

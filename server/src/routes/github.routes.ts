@@ -68,32 +68,24 @@ router.get("/repositories", authenticate, async (req, res, next) => {
   }
 });
 
-router.post(
-  "/repositories/:repositoryId/scans",
-  authenticate,
-  async (req, res, next) => {
-    try {
-      const repositoryId = getRepositoryId(req.params.repositoryId);
-      const data = await scanRepositoryForUser(repositoryId, getUserId(req));
-      res.status(201).json({ success: true, data });
-    } catch (error) {
-      next(error);
-    }
-  },
-);
+router.post("/repositories/:repositoryId/scans", authenticate, async (req, res, next) => {
+  try {
+    const repositoryId = getRepositoryId(req.params.repositoryId);
+    const data = await scanRepositoryForUser(repositoryId, getUserId(req));
+    res.status(201).json({ success: true, data });
+  } catch (error) {
+    next(error);
+  }
+});
 
-router.get(
-  "/repositories/:repositoryId/scans",
-  authenticate,
-  async (req, res, next) => {
-    try {
-      const repositoryId = getRepositoryId(req.params.repositoryId);
-      const data = await getRepositoryScansForUser(repositoryId, getUserId(req));
-      res.status(200).json({ success: true, data });
-    } catch (error) {
-      next(error);
-    }
-  },
-);
+router.get("/repositories/:repositoryId/scans", authenticate, async (req, res, next) => {
+  try {
+    const repositoryId = getRepositoryId(req.params.repositoryId);
+    const data = await getRepositoryScansForUser(repositoryId, getUserId(req));
+    res.status(200).json({ success: true, data });
+  } catch (error) {
+    next(error);
+  }
+});
 
 export default router;

@@ -114,24 +114,19 @@ function packageNamesFromManifest(manifest: ScanManifest): string[] {
       const parsed: unknown = JSON.parse(manifest.content);
       if (typeof parsed !== "object" || parsed === null) return [];
       const packageJson = parsed as Record<string, unknown>;
-      return ["dependencies", "devDependencies", "peerDependencies"].flatMap(
-        (section) => {
-          const dependencies = packageJson[section];
-          return typeof dependencies === "object" && dependencies !== null
-            ? Object.keys(dependencies)
-            : [];
-        },
-      );
+      return ["dependencies", "devDependencies", "peerDependencies"].flatMap((section) => {
+        const dependencies = packageJson[section];
+        return typeof dependencies === "object" && dependencies !== null
+          ? Object.keys(dependencies)
+          : [];
+      });
     } catch (error) {
       if (error instanceof SyntaxError) return [];
       throw error;
     }
   }
 
-  if (
-    path.endsWith("/requirements.txt") ||
-    path === "requirements.txt"
-  ) {
+  if (path.endsWith("/requirements.txt") || path === "requirements.txt") {
     return manifest.content
       .split(/\r?\n/)
       .map((line) => line.split("#", 1)[0]?.trim() ?? "")
@@ -179,9 +174,7 @@ function readStringArray(value: unknown): string[] {
 }
 
 function readStringRecordKeys(value: unknown): string[] {
-  return typeof value === "object" && value !== null
-    ? Object.keys(value).sort()
-    : [];
+  return typeof value === "object" && value !== null ? Object.keys(value).sort() : [];
 }
 
 function readmeSummary(content: string): string | null {
@@ -206,13 +199,11 @@ function readmeSummary(content: string): string | null {
   return summary.length > 360 ? `${summary.slice(0, 357).trimEnd()}...` : summary;
 }
 
-function buildProjectProfile(
-  manifests: ScanManifest[],
-  paths: string[],
-): RepositoryProjectProfile {
-  const packageManifest = manifests.find((manifest) =>
-    normalizedPath(manifest.path) === "package.json" ||
-    normalizedPath(manifest.path).endsWith("/package.json")
+function buildProjectProfile(manifests: ScanManifest[], paths: string[]): RepositoryProjectProfile {
+  const packageManifest = manifests.find(
+    (manifest) =>
+      normalizedPath(manifest.path) === "package.json" ||
+      normalizedPath(manifest.path).endsWith("/package.json"),
   );
   let packageJson: Record<string, unknown> | null = null;
 
@@ -229,15 +220,18 @@ function buildProjectProfile(
 
   const dependencies = readStringRecordKeys(packageJson?.dependencies);
   const devDependencies = readStringRecordKeys(packageJson?.devDependencies);
-  const scripts = typeof packageJson?.scripts === "object" && packageJson.scripts !== null
-    ? Object.keys(packageJson.scripts).sort()
-    : [];
-  const engines = typeof packageJson?.engines === "object" && packageJson.engines !== null
-    ? packageJson.engines as Record<string, unknown>
-    : null;
+  const scripts =
+    typeof packageJson?.scripts === "object" && packageJson.scripts !== null
+      ? Object.keys(packageJson.scripts).sort()
+      : [];
+  const engines =
+    typeof packageJson?.engines === "object" && packageJson.engines !== null
+      ? (packageJson.engines as Record<string, unknown>)
+      : null;
   const runtime: string[] = [];
   if (engines?.node && typeof engines.node === "string") runtime.push(`Node.js ${engines.node}`);
-  if (engines?.python && typeof engines.python === "string") runtime.push(`Python ${engines.python}`);
+  if (engines?.python && typeof engines.python === "string")
+    runtime.push(`Python ${engines.python}`);
   if (!runtime.length && dependencies.includes("next")) runtime.push("Node.js");
   if (!runtime.length && dependencies.includes("express")) runtime.push("Node.js");
 
@@ -246,9 +240,14 @@ function buildProjectProfile(
   if (typeof packageJson?.main === "string") entryPoints.push(packageJson.main);
 
   const normalizedPaths = paths.map(normalizedPath);
-  const hasNext = dependencies.includes("next") || normalizedPaths.some((path) => path.startsWith("app/") || path.startsWith("pages/"));
+  const hasNext =
+    dependencies.includes("next") ||
+    normalizedPaths.some((path) => path.startsWith("app/") || path.startsWith("pages/"));
   const hasReact = dependencies.includes("react") || dependencies.includes("react-dom");
-  const hasExpress = dependencies.includes("express") || dependencies.includes("fastify") || dependencies.includes("nestjs");
+  const hasExpress =
+    dependencies.includes("express") ||
+    dependencies.includes("fastify") ||
+    dependencies.includes("nestjs");
   const hasPythonApi = normalizedPaths.some((path) => /(?:flask|fastapi|django)/.test(path));
 
   let projectKind = "Library or general software project";
@@ -256,23 +255,32 @@ function buildProjectProfile(
   else if (hasReact) projectKind = "Frontend web application";
   else if (hasExpress) projectKind = "Backend API or server application";
   else if (hasPythonApi) projectKind = "Python API or web application";
-  else if (dependencies.length === 0 && normalizedPaths.some((path) => path.endsWith("cli.ts") || path.endsWith("cli.js"))) projectKind = "Command-line tool";
+  else if (
+    dependencies.length === 0 &&
+    normalizedPaths.some((path) => path.endsWith("cli.ts") || path.endsWith("cli.js"))
+  )
+    projectKind = "Command-line tool";
 
   const readme = manifests.find((manifest) => {
     const basename = normalizedPath(manifest.path).split("/").at(-1) ?? "";
     return /^readme(?:\.[^.]+)?$/i.test(basename);
   });
-  const description = typeof packageJson?.description === "string" && packageJson.description.trim()
-    ? packageJson.description.trim()
-    : null;
+  const description =
+    typeof packageJson?.description === "string" && packageJson.description.trim()
+      ? packageJson.description.trim()
+      : null;
   const readmeText = readme ? readmeSummary(readme.content) : null;
 
   return {
-    projectName: typeof packageJson?.name === "string" && packageJson.name.trim()
-      ? packageJson.name.trim()
-      : null,
+    projectName:
+      typeof packageJson?.name === "string" && packageJson.name.trim()
+        ? packageJson.name.trim()
+        : null,
     description,
-    intendedUse: description ?? readmeText ?? "Repository purpose was not stated in package metadata or README.",
+    intendedUse:
+      description ??
+      readmeText ??
+      "Repository purpose was not stated in package metadata or README.",
     projectKind,
     runtime,
     entryPoints: [...new Set(entryPoints)],
@@ -341,9 +349,7 @@ export function scanRepositoryFiles(
   for (const path of paths) {
     const normalized = normalizedPath(path);
     const basename = normalized.split("/").at(-1) ?? "";
-    const extension = basename.includes(".")
-      ? basename.split(".").at(-1) ?? ""
-      : "";
+    const extension = basename.includes(".") ? (basename.split(".").at(-1) ?? "") : "";
     const language = LANGUAGE_BY_EXTENSION[extension];
     if (language) {
       addDetection(`language:${language.toLowerCase()}`, language, "language", path);
@@ -351,14 +357,15 @@ export function scanRepositoryFiles(
     if (basename === "dockerfile" || basename.startsWith("dockerfile.")) {
       addDetection("docker", "Docker", "container", path);
     }
-    if (basename === "docker-compose.yml" || basename === "docker-compose.yaml" ||
-        basename === "compose.yml" || basename === "compose.yaml") {
+    if (
+      basename === "docker-compose.yml" ||
+      basename === "docker-compose.yaml" ||
+      basename === "compose.yml" ||
+      basename === "compose.yaml"
+    ) {
       addDetection("docker-compose", "Docker Compose", "container", path);
     }
-    if (
-      normalized.startsWith(".github/workflows/") ||
-      normalized.includes("/.github/workflows/")
-    ) {
+    if (normalized.startsWith(".github/workflows/") || normalized.includes("/.github/workflows/")) {
       addDetection("github-actions", "GitHub Actions", "ci", path);
     }
     if (extension === "tf") {
@@ -395,8 +402,7 @@ export function scanRepositoryFiles(
     manifestFilesRead.push(manifest.path);
     const packageNames = packageNamesFromManifest(manifest);
     if (
-      (manifest.path.endsWith("package.json") ||
-        manifest.path.endsWith("pyproject.toml")) &&
+      (manifest.path.endsWith("package.json") || manifest.path.endsWith("pyproject.toml")) &&
       packageNames.length === 0 &&
       manifest.content.trim().length > 0
     ) {

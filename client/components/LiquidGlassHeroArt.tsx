@@ -3,10 +3,10 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useEffect, useRef, useState } from 'react';
-import * as THREE from 'three';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { Layers, RotateCcw, Play, Pause, Eye, Sparkles } from 'lucide-react';
+import React, { useEffect, useRef, useState } from "react";
+import * as THREE from "three";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { Layers, RotateCcw, Play, Pause, Eye, Sparkles } from "lucide-react";
 
 export const LiquidGlassHeroArt: React.FC = () => {
   const mountRef = useRef<HTMLDivElement>(null);
@@ -49,12 +49,12 @@ export const LiquidGlassHeroArt: React.FC = () => {
 
     // Detect software WebGL (SwiftShader, llvmpipe) for headless environment stability
     const isSoftwareGl = (() => {
-      const gl = document.createElement('canvas').getContext('webgl2');
+      const gl = document.createElement("canvas").getContext("webgl2");
       if (!gl) return true;
-      const ext = gl.getExtension('WEBGL_debug_renderer_info');
+      const ext = gl.getExtension("WEBGL_debug_renderer_info");
       const param = ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER;
       const gpu = String(gl.getParameter(param));
-      gl.getExtension('WEBGL_lose_context')?.loseContext();
+      gl.getExtension("WEBGL_lose_context")?.loseContext();
       return /SwiftShader|llvmpipe|softpipe|Software|Basic Render/i.test(gpu);
     })();
 
@@ -72,7 +72,7 @@ export const LiquidGlassHeroArt: React.FC = () => {
     const renderer = new THREE.WebGLRenderer({
       antialias: !isSoftwareGl,
       alpha: true,
-      powerPreference: 'high-performance',
+      powerPreference: "high-performance",
     });
     renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 2));
     renderer.setSize(width, height);
@@ -286,23 +286,23 @@ export const LiquidGlassHeroArt: React.FC = () => {
     beaconRoot.add(telemetryBeam);
 
     // --- CONTACT GROUND SHADOW ---
-    const shadowCanvas = document.createElement('canvas');
+    const shadowCanvas = document.createElement("canvas");
     shadowCanvas.width = 128;
     shadowCanvas.height = 128;
-    const sCtx = shadowCanvas.getContext('2d');
+    const sCtx = shadowCanvas.getContext("2d");
     if (sCtx) {
       const grad = sCtx.createRadialGradient(64, 64, 10, 64, 64, 60);
-      grad.addColorStop(0, 'rgba(0, 208, 132, 0.45)');
-      grad.addColorStop(0.3, 'rgba(13, 148, 136, 0.3)');
-      grad.addColorStop(0.7, 'rgba(0, 0, 0, 0.6)');
-      grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      grad.addColorStop(0, "rgba(0, 208, 132, 0.45)");
+      grad.addColorStop(0.3, "rgba(13, 148, 136, 0.3)");
+      grad.addColorStop(0.7, "rgba(0, 0, 0, 0.6)");
+      grad.addColorStop(1, "rgba(0, 0, 0, 0)");
       sCtx.fillStyle = grad;
       sCtx.fillRect(0, 0, 128, 128);
     }
     const shadowTex = new THREE.CanvasTexture(shadowCanvas);
     const shadowPlane = new THREE.Mesh(
       new THREE.PlaneGeometry(7.5, 7.5),
-      new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false })
+      new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false }),
     );
     shadowPlane.rotation.x = -Math.PI / 2;
     shadowPlane.position.y = -2.2;
@@ -327,7 +327,10 @@ export const LiquidGlassHeroArt: React.FC = () => {
         const deltaY = e.clientY - animStateRef.current.prevPointerY;
         animStateRef.current.targetRotY += deltaX * 0.008;
         animStateRef.current.targetRotX += deltaY * 0.008;
-        animStateRef.current.targetRotX = Math.max(-0.6, Math.min(0.9, animStateRef.current.targetRotX));
+        animStateRef.current.targetRotX = Math.max(
+          -0.6,
+          Math.min(0.9, animStateRef.current.targetRotX),
+        );
         animStateRef.current.prevPointerX = e.clientX;
         animStateRef.current.prevPointerY = e.clientY;
       }
@@ -337,9 +340,9 @@ export const LiquidGlassHeroArt: React.FC = () => {
       animStateRef.current.isDragging = false;
     };
 
-    container.addEventListener('pointerdown', handlePointerDown);
-    window.addEventListener('pointermove', handlePointerMove);
-    window.addEventListener('pointerup', handlePointerUp);
+    container.addEventListener("pointerdown", handlePointerDown);
+    window.addEventListener("pointermove", handlePointerMove);
+    window.addEventListener("pointerup", handlePointerUp);
 
     // 8. Animation & Render Loop with Spring Kinematics
     let frameId = 0;
@@ -355,7 +358,7 @@ export const LiquidGlassHeroArt: React.FC = () => {
         state.explodedProgress,
         state.targetExploded,
         5.5,
-        delta
+        delta,
       );
 
       // Auto-rotation around Y axis when enabled
@@ -393,7 +396,7 @@ export const LiquidGlassHeroArt: React.FC = () => {
         sat.position.set(
           Math.cos(orbitAngle) * orbitRadius,
           orbitY,
-          Math.sin(orbitAngle) * orbitRadius
+          Math.sin(orbitAngle) * orbitRadius,
         );
         sat.rotation.x += delta * 2;
         sat.rotation.y += delta * 1.5;
@@ -405,9 +408,9 @@ export const LiquidGlassHeroArt: React.FC = () => {
 
       // Wireframe toggle update
       const allMeshes = [baseMesh, midGlassMesh, topGlassMesh, coreCylinder, topCap];
-      allMeshes.forEach(mesh => {
+      allMeshes.forEach((mesh) => {
         if (Array.isArray(mesh.material)) {
-          mesh.material.forEach(m => (m.wireframe = state.wireframe));
+          mesh.material.forEach((m) => (m.wireframe = state.wireframe));
         } else {
           mesh.material.wireframe = state.wireframe;
         }
@@ -437,16 +440,16 @@ export const LiquidGlassHeroArt: React.FC = () => {
       renderer.setSize(w, h);
     };
 
-    window.addEventListener('resize', handleResize);
+    window.addEventListener("resize", handleResize);
 
     // 10. Clean Cleanup on Unmount
     return () => {
       cancelAnimationFrame(frameId);
       clearTimeout(frameId);
-      window.removeEventListener('resize', handleResize);
-      container.removeEventListener('pointerdown', handlePointerDown);
-      window.removeEventListener('pointermove', handlePointerMove);
-      window.removeEventListener('pointerup', handlePointerUp);
+      window.removeEventListener("resize", handleResize);
+      container.removeEventListener("pointerdown", handlePointerDown);
+      window.removeEventListener("pointermove", handlePointerMove);
+      window.removeEventListener("pointerup", handlePointerUp);
 
       // Dispose Geometries and Materials
       baseSlabGeom.dispose();
@@ -490,19 +493,21 @@ export const LiquidGlassHeroArt: React.FC = () => {
       {/* Main 3D Showcase Stage Card with Neo-Brutalist Frame */}
       <div className="relative w-full h-full rounded-[28px] border-2 border-[#091316] shadow-[8px_8px_0px_#091316] bg-[#061114] overflow-hidden flex flex-col items-center justify-center">
         {/* Deep Obsidian Space with Vibrant Mint & Teal Radial Gradient Spotlight */}
-        <div 
+        <div
           className="absolute inset-0 pointer-events-none"
           style={{
-            background: 'radial-gradient(circle at 50% 50%, rgba(0, 208, 132, 0.26) 0%, rgba(13, 148, 136, 0.20) 32%, rgba(6, 17, 20, 0.88) 65%, #04090c 100%)'
+            background:
+              "radial-gradient(circle at 50% 50%, rgba(0, 208, 132, 0.26) 0%, rgba(13, 148, 136, 0.20) 32%, rgba(6, 17, 20, 0.88) 65%, #04090c 100%)",
           }}
         />
 
         {/* Precision Cyber Matrix Grid */}
-        <div 
+        <div
           className="absolute inset-0 pointer-events-none opacity-25"
           style={{
-            backgroundImage: 'linear-gradient(rgba(0, 208, 132, 0.15) 1px, transparent 1px), linear-gradient(90deg, rgba(0, 208, 132, 0.15) 1px, transparent 1px)',
-            backgroundSize: '28px 28px'
+            backgroundImage:
+              "linear-gradient(rgba(0, 208, 132, 0.15) 1px, transparent 1px), linear-gradient(90deg, rgba(0, 208, 132, 0.15) 1px, transparent 1px)",
+            backgroundSize: "28px 28px",
           }}
         />
 
@@ -514,13 +519,20 @@ export const LiquidGlassHeroArt: React.FC = () => {
         </div>
 
         {/* Viewport Corner Crosshairs */}
-        <div className="absolute top-3 left-3 text-[#00D084]/40 font-mono text-xs select-none pointer-events-none">+</div>
-        <div className="absolute top-3 right-3 text-[#00D084]/40 font-mono text-xs select-none pointer-events-none">+</div>
-        <div className="absolute bottom-3 left-3 text-[#00D084]/40 font-mono text-xs select-none pointer-events-none">+</div>
-        <div className="absolute bottom-3 right-3 text-[#00D084]/40 font-mono text-xs select-none pointer-events-none">+</div>
+        <div className="absolute top-3 left-3 text-[#00D084]/40 font-mono text-xs select-none pointer-events-none">
+          +
+        </div>
+        <div className="absolute top-3 right-3 text-[#00D084]/40 font-mono text-xs select-none pointer-events-none">
+          +
+        </div>
+        <div className="absolute bottom-3 left-3 text-[#00D084]/40 font-mono text-xs select-none pointer-events-none">
+          +
+        </div>
+        <div className="absolute bottom-3 right-3 text-[#00D084]/40 font-mono text-xs select-none pointer-events-none">
+          +
+        </div>
 
         {/* Top Status Bar with Spacing */}
-        
 
         {/* Three.js 3D WebGL Canvas Mount Container */}
         <div
@@ -542,27 +554,25 @@ export const LiquidGlassHeroArt: React.FC = () => {
             onClick={() => setIsExploded(!isExploded)}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-mono font-bold transition-all cursor-pointer ${
               isExploded
-                ? 'bg-[#00D084] text-[#091316] shadow-sm'
-                : 'text-neutral-300 hover:text-white hover:bg-white/10'
+                ? "bg-[#00D084] text-[#091316] shadow-sm"
+                : "text-neutral-300 hover:text-white hover:bg-white/10"
             }`}
             aria-label="Toggle Exploded View"
           >
             <Layers className="w-3.5 h-3.5" />
-            <span>{isExploded ? 'Compact' : 'Explode'}</span>
+            <span>{isExploded ? "Compact" : "Explode"}</span>
           </button>
 
           {/* Orbit Auto-Rotate Toggle */}
           <button
             onClick={() => setIsAutoRotating(!isAutoRotating)}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-mono font-bold transition-all cursor-pointer ${
-              isAutoRotating
-                ? 'bg-white/15 text-white'
-                : 'text-neutral-400 hover:text-white'
+              isAutoRotating ? "bg-white/15 text-white" : "text-neutral-400 hover:text-white"
             }`}
             aria-label="Toggle Auto Rotation"
           >
             {isAutoRotating ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
-            <span>{isAutoRotating ? 'Pause' : 'Orbit'}</span>
+            <span>{isAutoRotating ? "Pause" : "Orbit"}</span>
           </button>
 
           {/* Wireframe Toggle */}
@@ -570,8 +580,8 @@ export const LiquidGlassHeroArt: React.FC = () => {
             onClick={() => setIsWireframe(!isWireframe)}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-mono font-bold transition-all cursor-pointer ${
               isWireframe
-                ? 'bg-[#2DD4BF] text-[#091316]'
-                : 'text-neutral-300 hover:text-white hover:bg-white/10'
+                ? "bg-[#2DD4BF] text-[#091316]"
+                : "text-neutral-300 hover:text-white hover:bg-white/10"
             }`}
             aria-label="Toggle Wireframe View"
           >

@@ -2,29 +2,39 @@
 
 @layer base {
   :root {
-    --theme-bg: #F4F7F6;
-    --theme-surface: #FFFFFF;
+    --theme-bg: #f4f7f6;
+    --theme-surface: #ffffff;
     --theme-text: #091316;
-    --theme-mint: #00D084;
+    --theme-mint: #00d084;
     --theme-mint-dark: #059669;
-    --theme-teal: #0D9488;
-    --theme-teal-light: #2DD4BF;
+    --theme-teal: #0d9488;
+    --theme-teal-light: #2dd4bf;
     --theme-dark-canvas: #061114;
   }
 
   body {
     background-color: var(--theme-bg);
     color: var(--theme-text);
-    font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+    font-family:
+      "Plus Jakarta Sans",
+      system-ui,
+      -apple-system,
+      sans-serif;
     overflow-x: hidden;
   }
 
-  h1, h2, h3, h4, .font-display {
-    font-family: 'Space Grotesk', 'Syne', sans-serif;
+  h1,
+  h2,
+  h3,
+  h4,
+  .font-display {
+    font-family: "Space Grotesk", "Syne", sans-serif;
   }
 
-  code, pre, .font-mono {
-    font-family: 'JetBrains Mono', monospace;
+  code,
+  pre,
+  .font-mono {
+    font-family: "JetBrains Mono", monospace;
   }
 }
 
@@ -34,7 +44,7 @@
   backdrop-filter: blur(24px);
   -webkit-backdrop-filter: blur(24px);
   border: 1px solid rgba(255, 255, 255, 0.8);
-  box-shadow: 
+  box-shadow:
     0 20px 50px rgba(9, 19, 22, 0.06),
     inset 0 1px 2px rgba(255, 255, 255, 0.9);
 }
@@ -44,8 +54,7 @@
   backdrop-filter: blur(24px);
   -webkit-backdrop-filter: blur(24px);
   border: 1.5px solid #091316;
-  box-shadow: 
-    6px 6px 0px #091316;
+  box-shadow: 6px 6px 0px #091316;
 }
 
 .liquid-glass-card-dark {
@@ -53,14 +62,15 @@
   backdrop-filter: blur(24px);
   -webkit-backdrop-filter: blur(24px);
   border: 1px solid rgba(45, 212, 191, 0.25);
-  box-shadow: 
+  box-shadow:
     0 20px 40px rgba(0, 0, 0, 0.6),
     inset 0 1px 1px rgba(255, 255, 255, 0.1);
 }
 
 /* Mint / Teal Glow */
 .mint-glow {
-  filter: drop-shadow(0 15px 35px rgba(0, 208, 132, 0.4)) drop-shadow(0 0 60px rgba(45, 212, 191, 0.25));
+  filter: drop-shadow(0 15px 35px rgba(0, 208, 132, 0.4))
+    drop-shadow(0 0 60px rgba(45, 212, 191, 0.25));
 }
 
 /* Custom Scrollbar */
@@ -68,7 +78,7 @@
   width: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #E8ECEB;
+  background: #e8eceb;
 }
 ::-webkit-scrollbar-thumb {
   background: #091316;

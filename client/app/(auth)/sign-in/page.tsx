@@ -1,11 +1,11 @@
-'use client';
+"use client";
 
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import { useState, type FormEvent } from 'react';
-import GitHubOAuthButton from '../../../components/GitHubOAuthButton';
-import GoogleOAuthButton from '../../../components/GoogleOAuthButton';
-import { apiRequest } from '../../../lib/api';
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState, type FormEvent } from "react";
+import GitHubOAuthButton from "../../../components/GitHubOAuthButton";
+import GoogleOAuthButton from "../../../components/GoogleOAuthButton";
+import { apiRequest } from "../../../lib/api";
 
 interface LoginResponse {
   success: boolean;
@@ -14,26 +14,24 @@ interface LoginResponse {
 
 export default function SignInPage() {
   const router = useRouter();
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setError('');
+    setError("");
     setIsSubmitting(true);
     try {
-      const response = await apiRequest<LoginResponse>('/api/auth/login', {
-        method: 'POST',
+      const response = await apiRequest<LoginResponse>("/api/auth/login", {
+        method: "POST",
         body: JSON.stringify({ email, password }),
       });
-      sessionStorage.setItem('opsbeacon.accessToken', response.data.accessToken);
-      router.push('/repositories');
+      sessionStorage.setItem("opsbeacon.accessToken", response.data.accessToken);
+      router.push("/repositories");
     } catch (requestError) {
-      setError(
-        requestError instanceof Error ? requestError.message : 'Unable to sign in.',
-      );
+      setError(requestError instanceof Error ? requestError.message : "Unable to sign in.");
     } finally {
       setIsSubmitting(false);
     }
@@ -50,7 +48,9 @@ export default function SignInPage() {
           <GoogleOAuthButton />
           <GitHubOAuthButton />
         </div>
-        <p className="my-4 text-center text-xs font-bold uppercase tracking-widest">or sign in with email</p>
+        <p className="my-4 text-center text-xs font-bold uppercase tracking-widest">
+          or sign in with email
+        </p>
         <form className="space-y-4" onSubmit={handleSubmit}>
           <label className="block text-sm font-bold">
             Email
@@ -74,18 +74,24 @@ export default function SignInPage() {
               value={password}
             />
           </label>
-          {error && <p role="alert" className="text-sm font-semibold text-red-700">{error}</p>}
+          {error && (
+            <p role="alert" className="text-sm font-semibold text-red-700">
+              {error}
+            </p>
+          )}
           <button
             className="w-full rounded-full border-2 border-[#091316] bg-[#00D084] px-5 py-3 font-black uppercase disabled:opacity-60"
             disabled={isSubmitting}
             type="submit"
           >
-            {isSubmitting ? 'Signing in…' : 'Sign in'}
+            {isSubmitting ? "Signing in…" : "Sign in"}
           </button>
         </form>
         <p className="mt-5 text-sm">
-          New to Ops Beacon?{' '}
-          <Link className="font-bold underline" href="/sign-up">Create an account</Link>
+          New to Ops Beacon?{" "}
+          <Link className="font-bold underline" href="/sign-up">
+            Create an account
+          </Link>
         </p>
       </section>
     </main>

@@ -1,4 +1,3 @@
-
 import { readFileSync } from "node:fs";
 import { Octokit } from "@octokit/rest";
 import { createAppAuth } from "@octokit/auth-app";

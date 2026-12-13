@@ -1,13 +1,13 @@
 import { Router } from "express";
 import {
-    googleAuthCallbackHandler,
-    googleAuthStartHandler,
-    githubAuthStartHandler,
-    githubAuthCallbackHandler,
-    getMeHandler,
-    loginUser,
-    logoutHandler,
-    registerUser,
+  googleAuthCallbackHandler,
+  googleAuthStartHandler,
+  githubAuthStartHandler,
+  githubAuthCallbackHandler,
+  getMeHandler,
+  loginUser,
+  logoutHandler,
+  registerUser,
 } from "../services/auth.service.js";
 import { registerSchema } from "../validators/auth.validator.js";
 import { authenticate } from "../middlewares/auth.middleware.js";
@@ -23,45 +23,42 @@ const authLimiter = rateLimit({
   message: "Too many authentication requests. Please try again later.",
 });
 
-authRouter.post("/register", authLimiter, async(req,res,next)=>{
-    try {
-        const parsed = registerSchema.safeParse(req.body);
-        if (!parsed.success) {
-            res.status(400).json({
-                success: false,
-                error: parsed.error.issues[0]?.message ?? "Invalid registration data",
-            });
-            return;
-        }
-
-        await registerUser(parsed.data);
-
-        res.status(201).json({
-            service:true,
-            message:"Registration successfull.Please Login to continue."
-        })
-
-    } catch (error) {
-        next(error)
+authRouter.post("/register", authLimiter, async (req, res, next) => {
+  try {
+    const parsed = registerSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({
+        success: false,
+        error: parsed.error.issues[0]?.message ?? "Invalid registration data",
+      });
+      return;
     }
+
+    await registerUser(parsed.data);
+
+    res.status(201).json({
+      service: true,
+      message: "Registration successfull.Please Login to continue.",
+    });
+  } catch (error) {
+    next(error);
+  }
 });
 
-authRouter.post("/login", authLimiter, async(req,res,next)=>{
-    try {
-        const {email,password}=req.body;
+authRouter.post("/login", authLimiter, async (req, res, next) => {
+  try {
+    const { email, password } = req.body;
 
-        const {accessToken}=await loginUser(email,password)
+    const { accessToken } = await loginUser(email, password);
 
-        res.status(200).json({
-            success:true,
-            data:{accessToken}
-        })
-
-    } catch (error) {
-        next(error)
-    }
-
-})
+    res.status(200).json({
+      success: true,
+      data: { accessToken },
+    });
+  } catch (error) {
+    next(error);
+  }
+});
 
 //google
 authRouter.get("/google", googleAuthStartHandler);

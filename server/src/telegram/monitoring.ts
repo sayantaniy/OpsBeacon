@@ -28,18 +28,14 @@ function snapshotKey(snapshot: ServiceSnapshot): string {
 }
 
 export function getServiceSnapshots(): ServiceSnapshot[] {
-  return [...snapshots.values()].sort((left, right) =>
-    left.service.localeCompare(right.service),
-  );
+  return [...snapshots.values()].sort((left, right) => left.service.localeCompare(right.service));
 }
 
 export function setAlertPublisher(publisher?: AlertPublisher): void {
   alertPublisher = publisher;
 }
 
-export async function publishServiceSnapshot(
-  snapshot: ServiceSnapshot,
-): Promise<void> {
+export async function publishServiceSnapshot(snapshot: ServiceSnapshot): Promise<void> {
   const observedAt = snapshot.observedAt ?? new Date().toISOString();
   const normalized = { ...snapshot, observedAt };
   const key = snapshotKey(normalized);
@@ -62,11 +58,7 @@ export async function publishServiceSnapshot(
     return;
   }
 
-  if (
-    alertedStatus &&
-    normalized.status === "healthy" &&
-    alertPublisher
-  ) {
+  if (alertedStatus && normalized.status === "healthy" && alertPublisher) {
     await alertPublisher({
       service: normalized.service,
       ...(normalized.provider ? { provider: normalized.provider } : {}),
@@ -117,13 +109,12 @@ export function findServiceSnapshots(query: string): ServiceSnapshot[] {
     "me",
     "please",
   ]);
-  const searchTerms = [
-    ...new Set([...requestedTerms, ...words]),
-  ].filter((word) => !stopWords.has(word));
+  const searchTerms = [...new Set([...requestedTerms, ...words])].filter(
+    (word) => !stopWords.has(word),
+  );
 
   return allSnapshots.filter((snapshot) => {
-    const searchable = `${snapshot.service} ${snapshot.provider ?? ""}`
-      .toLowerCase();
+    const searchable = `${snapshot.service} ${snapshot.provider ?? ""}`.toLowerCase();
     return searchTerms.some((term) => searchable.includes(term));
   });
 }

@@ -83,11 +83,7 @@ export async function completeGitHubInstallation(input: {
   }
 
   const account = installation.account;
-  const accountLogin = account
-    ? "login" in account
-      ? account.login
-      : account.slug
-    : undefined;
+  const accountLogin = account ? ("login" in account ? account.login : account.slug) : undefined;
   const accountType = account && "type" in account ? account.type : "Organization";
   if (!accountLogin) {
     throw new AppError(400, "GitHub did not return an installation account.");

@@ -1,8 +1,8 @@
-import React from 'react';
-import { PillButton } from './ui/PillButton';
-import { LiquidGlassHeroArt } from './LiquidGlassHeroArt';
-import { SITE_CONTENT } from '../app/_data/landing';
-import { ArrowRight, ShieldCheck, CheckCircle2 } from 'lucide-react';
+import React from "react";
+import { PillButton } from "./ui/PillButton";
+import { LiquidGlassHeroArt } from "./LiquidGlassHeroArt";
+import { SITE_CONTENT } from "../app/_data/landing";
+import { ArrowRight, ShieldCheck, CheckCircle2 } from "lucide-react";
 
 interface HeroSectionProps {
   onOpenConnectModal: () => void;
@@ -12,11 +12,12 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenConnectModal }) 
   return (
     <section className="relative w-full pt-12 pb-20 md:pt-20 md:pb-28 overflow-hidden bg-[#F4F7F6] border-b border-[#091316]/15">
       {/* Subtle architectural grid pattern */}
-      <div 
-        className="absolute inset-0 pointer-events-none opacity-[0.04]" 
+      <div
+        className="absolute inset-0 pointer-events-none opacity-[0.04]"
         style={{
-          backgroundImage: 'linear-gradient(#091316 1px, transparent 1px), linear-gradient(90deg, #091316 1px, transparent 1px)',
-          backgroundSize: '40px 40px'
+          backgroundImage:
+            "linear-gradient(#091316 1px, transparent 1px), linear-gradient(90deg, #091316 1px, transparent 1px)",
+          backgroundSize: "40px 40px",
         }}
       />
 
@@ -29,7 +30,6 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenConnectModal }) 
               <span aria-hidden="true" className="text-neutral-400"></span>
               <span className="flex items-center gap-1 text-[#091316]">
                 <ShieldCheck className="w-3.5 h-3.5 text-[#00D084]" />
-              
               </span>
             </div>
 
@@ -54,11 +54,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenConnectModal }) 
                 {SITE_CONTENT.hero.primaryCta}
               </PillButton>
 
-              <PillButton
-                size="lg"
-                variant="ghost"
-                href="#platform"
-              >
+              <PillButton size="lg" variant="ghost" href="#platform">
                 {SITE_CONTENT.hero.secondaryCta}
               </PillButton>
             </div>

@@ -4,13 +4,7 @@ import { scanRepositoryFiles } from "../src/modules/repository-scanner/scanner.j
 
 test("detects languages, package managers, frameworks, and databases from evidence", () => {
   const result = scanRepositoryFiles(
-    [
-      "src/index.ts",
-      "package-lock.json",
-      "package.json",
-      "Dockerfile",
-      ".github/workflows/ci.yml",
-    ],
+    ["src/index.ts", "package-lock.json", "package.json", "Dockerfile", ".github/workflows/ci.yml"],
     [
       {
         path: "package.json",
@@ -61,7 +55,10 @@ test("builds a project profile from package metadata and README purpose", () => 
   assert.deepEqual(result.projectProfile.runtime, ["Node.js >=20"]);
   assert.deepEqual(result.projectProfile.scripts, ["build", "dev"]);
   assert.deepEqual(result.projectProfile.directDependencies, ["next", "pg", "prisma", "react"]);
-  assert.equal(result.projectProfile.intendedUse, "A dashboard for monitoring deployments and infrastructure.");
+  assert.equal(
+    result.projectProfile.intendedUse,
+    "A dashboard for monitoring deployments and infrastructure.",
+  );
 });
 
 test("does not mistake commented Python requirements for dependencies", () => {

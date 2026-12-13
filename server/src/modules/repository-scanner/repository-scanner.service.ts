@@ -4,11 +4,7 @@ import { prisma } from "../../config/db.js";
 import { AppError } from "../../errors/AppError.js";
 import { getGitHubClient } from "../../integrations/github/github.client.js";
 import { getInstallationRepositories } from "../../integrations/github/github.service.js";
-import {
-  scanRepositoryFiles,
-  type RepositoryScanResult,
-  type ScanManifest,
-} from "./scanner.js";
+import { scanRepositoryFiles, type RepositoryScanResult, type ScanManifest } from "./scanner.js";
 
 const MAX_TREE_FILES = 10_000;
 const MAX_MANIFESTS = 30;
@@ -279,10 +275,7 @@ export async function scanRepositoryForUser(repositoryId: string, userId: number
   };
 }
 
-export async function getRepositoryScansForUser(
-  repositoryId: string,
-  userId: number,
-) {
+export async function getRepositoryScansForUser(repositoryId: string, userId: number) {
   await findRepositoryForUser(repositoryId, userId);
   return prisma.repositoryScan.findMany({
     where: { repositoryId },

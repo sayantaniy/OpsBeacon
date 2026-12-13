@@ -1,18 +1,15 @@
-'use client';
+"use client";
 
-import Link from 'next/link';
-import { X } from 'lucide-react';
-import { motion } from 'motion/react';
+import Link from "next/link";
+import { X } from "lucide-react";
+import { motion } from "motion/react";
 
 interface InteractiveConnectModalProps {
   isOpen: boolean;
   onClose: () => void;
 }
 
-export const InteractiveConnectModal = ({
-  isOpen,
-  onClose,
-}: InteractiveConnectModalProps) => {
+export const InteractiveConnectModal = ({ isOpen, onClose }: InteractiveConnectModalProps) => {
   if (!isOpen) return null;
 
   return (
@@ -46,9 +43,8 @@ export const InteractiveConnectModal = ({
               Scan a real GitHub repository
             </h3>
             <p className="mt-3 text-sm leading-relaxed text-neutral-700">
-              Sign in, connect your GitHub App installation, and choose a repository
-              the installation is allowed to access. The scanner records findings,
-              not source code.
+              Sign in, connect your GitHub App installation, and choose a repository the
+              installation is allowed to access. The scanner records findings, not source code.
             </p>
           </div>
           <div className="flex flex-wrap gap-3">
