@@ -8,8 +8,11 @@ import githubRoutes from "./routes/github.routes.js";
 import healthRoutes from "./routes/health.routes.js";
 import authRoutes from "./routes/auth.routes.js";
 import { errorHandler } from "./shared/http-error.js";
+import metricsRoutes from "./routes/metrics.routes.js";
 
 const app = express();
+
+
 
 app.use(helmet());
 
@@ -29,12 +32,13 @@ app.get("/", (_req, res) => {
 });
 
 
+app.use(metricsRoutes);
 
 // GitHub integration routes
 app.use("/api/github", githubRoutes);
 
 // Health check routes
-app.use("/api", healthRoutes);
+app.use("/", healthRoutes);
 
 // Authentication routes
 app.use("/api/auth", authRoutes);
