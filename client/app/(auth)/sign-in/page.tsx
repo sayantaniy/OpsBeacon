@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
+import { ArrowLeft, ArrowRight, Radar } from "lucide-react";
 import GitHubOAuthButton from "../../../components/GitHubOAuthButton";
 import GoogleOAuthButton from "../../../components/GoogleOAuthButton";
 import { apiRequest } from "../../../lib/api";
@@ -32,62 +33,90 @@ export default function SignInPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#F4F7F6] px-4 py-16 text-[#091316]">
-      <section className="mx-auto max-w-md rounded-3xl border-2 border-[#091316] bg-white p-8 shadow-[8px_8px_0px_#091316]">
-        <p className="mb-2 font-mono text-xs font-black uppercase tracking-widest text-[#0D9488]">
-          Ops Beacon
-        </p>
-        <h1 className="mb-6 text-3xl font-black uppercase tracking-tight">Sign in</h1>
-        <div className="space-y-3">
+    <main className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#FFFFEB] px-4 py-12 text-[#1A1A1A] sm:px-6">
+      <div className="pointer-events-none absolute -right-36 -top-32 size-[440px] rounded-full bg-[#F0D7FF]/65 blur-3xl" />
+      <div className="pointer-events-none absolute -bottom-48 -left-36 size-[480px] rounded-full bg-[#E4E4D0]/70 blur-3xl" />
+      <div className="relative w-full max-w-[480px]">
+        <Link
+          className="mb-6 inline-flex items-center gap-2 text-sm font-medium text-[#1A1A1A]/60 transition hover:text-[#1A1A1A]"
+          href="/"
+        >
+          <ArrowLeft aria-hidden="true" className="size-4" />
+          Back to OpsBeacon
+        </Link>
+        <section className="rounded-[30px] border border-[#1A1A1A]/10 bg-white/75 p-6 shadow-[0_24px_70px_rgba(26,26,26,0.10)] backdrop-blur-xl sm:p-9">
+          <div className="mb-7 flex items-center gap-3">
+            <span className="grid size-10 place-items-center rounded-full bg-[#1A1A1A] text-[#F0D7FF]">
+              <Radar aria-hidden="true" className="size-5" />
+            </span>
+            <span className="text-sm font-semibold tracking-[-0.05em]">opsbeacon</span>
+          </div>
+          <p className="mb-2 text-xs font-semibold uppercase tracking-[0.17em] text-[#034F46]">
+            Welcome back
+          </p>
+          <h1 className="font-editorial text-5xl leading-none tracking-[-0.04em] sm:text-6xl">
+            Sign in
+          </h1>
+          <p className="mt-3 text-sm leading-6 text-[#1A1A1A]/60">
+            Continue to your repositories and stack overview.
+          </p>
+          <div className="mt-7 space-y-3">
           <GoogleOAuthButton />
           <GitHubOAuthButton />
-        </div>
-        <p className="my-4 text-center text-xs font-bold uppercase tracking-widest">
-          or sign in with email
-        </p>
-        <form className="space-y-4" onSubmit={handleSubmit}>
-          <label className="block text-sm font-bold">
-            Email
-            <input
-              autoComplete="email"
-              className="mt-1 w-full rounded-xl border-2 border-[#091316] px-3 py-2 font-normal"
-              onChange={(event) => setEmail(event.target.value)}
-              required
-              type="email"
-              value={email}
-            />
-          </label>
-          <label className="block text-sm font-bold">
-            Password
-            <input
-              autoComplete="current-password"
-              className="mt-1 w-full rounded-xl border-2 border-[#091316] px-3 py-2 font-normal"
-              onChange={(event) => setPassword(event.target.value)}
-              required
-              type="password"
-              value={password}
-            />
-          </label>
-          {error && (
-            <p role="alert" className="text-sm font-semibold text-red-700">
-              {error}
-            </p>
-          )}
-          <button
-            className="w-full rounded-full border-2 border-[#091316] bg-[#00D084] px-5 py-3 font-black uppercase disabled:opacity-60"
-            disabled={isSubmitting}
-            type="submit"
-          >
-            {isSubmitting ? "Signing in…" : "Sign in"}
-          </button>
-        </form>
-        <p className="mt-5 text-sm">
-          New to Ops Beacon?{" "}
-          <Link className="font-bold underline" href="/sign-up">
-            Create an account
-          </Link>
-        </p>
-      </section>
+          </div>
+          <div className="my-6 flex items-center gap-3 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#1A1A1A]/45">
+            <span className="h-px flex-1 bg-[#1A1A1A]/10" />
+            or use email
+            <span className="h-px flex-1 bg-[#1A1A1A]/10" />
+          </div>
+          <form className="space-y-4" onSubmit={handleSubmit}>
+            <label className="block text-sm font-medium">
+              Email
+              <input
+                autoComplete="email"
+                className="mt-1.5 w-full rounded-xl border border-[#1A1A1A]/15 bg-[#FFFFEB]/70 px-4 py-3 text-sm outline-none transition placeholder:text-[#1A1A1A]/40 focus:border-[#034F46] focus:ring-2 focus:ring-[#034F46]/10"
+                onChange={(event) => setEmail(event.target.value)}
+                required
+                type="email"
+                value={email}
+              />
+            </label>
+            <label className="block text-sm font-medium">
+              Password
+              <input
+                autoComplete="current-password"
+                className="mt-1.5 w-full rounded-xl border border-[#1A1A1A]/15 bg-[#FFFFEB]/70 px-4 py-3 text-sm outline-none transition placeholder:text-[#1A1A1A]/40 focus:border-[#034F46] focus:ring-2 focus:ring-[#034F46]/10"
+                onChange={(event) => setPassword(event.target.value)}
+                required
+                type="password"
+                value={password}
+              />
+            </label>
+            {error && (
+              <p
+                role="alert"
+                className="rounded-xl border border-red-900/10 bg-red-50 px-4 py-3 text-sm font-medium text-red-800"
+              >
+                {error}
+              </p>
+            )}
+            <button
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[#1A1A1A] bg-[#F0D7FF] px-5 py-3.5 text-sm font-semibold transition hover:bg-[#e8c5ff] disabled:cursor-not-allowed disabled:opacity-60"
+              disabled={isSubmitting}
+              type="submit"
+            >
+              {isSubmitting ? "Signing in…" : "Sign in"}
+              {!isSubmitting && <ArrowRight aria-hidden="true" className="size-4" />}
+            </button>
+          </form>
+          <p className="mt-6 text-center text-sm text-[#1A1A1A]/60">
+            New to OpsBeacon?{" "}
+            <Link className="font-semibold text-[#034F46] underline underline-offset-4" href="/sign-up">
+              Create an account
+            </Link>
+          </p>
+        </section>
+      </div>
     </main>
   );
 }

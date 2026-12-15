@@ -43,3 +43,92 @@
   background: #1a1a1a;
   border-radius: 9999px;
 }
+
+[data-dashboard-theme="dark"] {
+  color-scheme: dark;
+  --dashboard-bg: #111815;
+  --dashboard-text: #f8f5ea;
+  --dashboard-muted: rgba(248, 245, 234, 0.66);
+  --dashboard-border: rgba(255, 255, 235, 0.14);
+  --dashboard-surface: #1a2420;
+  --dashboard-soft-surface: #202c27;
+  --dashboard-connect-surface: #20342f;
+  --dashboard-accent-text: #8bdcc5;
+  --dashboard-chip: #26332e;
+}
+
+.dashboard-page {
+  background-color: #ffffeb;
+  color: #1a1a1a;
+}
+
+.dashboard-page .dashboard-muted {
+  color: rgba(26, 26, 26, 0.62);
+}
+
+.dashboard-page .dashboard-accent-text {
+  color: #034f46;
+}
+
+[data-dashboard-theme="dark"].dashboard-page {
+  background-color: var(--dashboard-bg);
+  color: var(--dashboard-text);
+}
+
+[data-dashboard-theme="dark"] .dashboard-header {
+  border-color: var(--dashboard-border);
+}
+
+[data-dashboard-theme="dark"] .dashboard-muted {
+  color: var(--dashboard-muted);
+}
+
+[data-dashboard-theme="dark"] .dashboard-accent-text {
+  color: var(--dashboard-accent-text);
+}
+
+[data-dashboard-theme="dark"] .dashboard-control,
+[data-dashboard-theme="dark"] .dashboard-chip {
+  border-color: var(--dashboard-border);
+  background-color: var(--dashboard-chip);
+  color: var(--dashboard-text);
+}
+
+[data-dashboard-theme="dark"] .dashboard-control:hover {
+  background-color: var(--dashboard-soft-surface);
+}
+
+[data-dashboard-theme="dark"] .dashboard-connect-panel {
+  border-color: var(--dashboard-border);
+  background-color: var(--dashboard-connect-surface);
+}
+
+[data-dashboard-theme="dark"] .dashboard-card,
+[data-dashboard-theme="dark"] .dashboard-empty-panel,
+[data-dashboard-theme="dark"] .dashboard-loading {
+  border-color: var(--dashboard-border);
+  background-color: var(--dashboard-surface);
+}
+
+[data-dashboard-theme="dark"] .dashboard-subpanel {
+  border-color: var(--dashboard-border);
+  background-color: var(--dashboard-soft-surface);
+}
+
+[data-dashboard-theme="dark"] .dashboard-repository-link {
+  text-decoration-color: #8bdcc5;
+}
+
+[data-dashboard-theme="dark"] .dashboard-repository-link:hover {
+  text-decoration-color: #f0d7ff;
+}
+
+[data-dashboard-theme="dark"] .dashboard-warning {
+  color: #f3cb8b;
+}
+
+[data-dashboard-theme="dark"] .dashboard-error {
+  border-color: rgba(248, 113, 113, 0.3);
+  background-color: #3a2525;
+  color: #fecaca;
+}
