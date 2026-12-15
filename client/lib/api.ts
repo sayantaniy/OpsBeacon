@@ -1,9 +1,5 @@
 export const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
-interface ApiRequestOptions extends RequestInit {
-  accessToken?: string;
-}
-
 export class ApiRequestError extends Error {
   constructor(
     message: string,
@@ -14,12 +10,8 @@ export class ApiRequestError extends Error {
   }
 }
 
-export async function apiRequest<T>(path: string, options: ApiRequestOptions = {}): Promise<T> {
-  const { accessToken, ...requestOptions } = options;
+export async function apiRequest<T>(path: string, requestOptions: RequestInit = {}): Promise<T> {
   const headers = new Headers(requestOptions.headers);
-  if (accessToken) {
-    headers.set("Authorization", `Bearer ${accessToken}`);
-  }
   if (requestOptions.body && !headers.has("Content-Type")) {
     headers.set("Content-Type", "application/json");
   }

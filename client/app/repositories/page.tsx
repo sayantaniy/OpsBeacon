@@ -92,18 +92,16 @@ export default function RepositoriesPage() {
   const [error, setError] = useState("");
 
   const loadRepositories = useCallback(
-    async (token?: string) => {
+    async () => {
       setError("");
       try {
         const response = await apiRequest<RepositoryListResponse>(
           "/api/github/repositories",
-          token ? { accessToken: token } : {},
         );
         setInstallations(response.data.installations);
         setRepositories(response.data.repositories);
       } catch (requestError) {
         if (requestError instanceof ApiRequestError && requestError.statusCode === 401) {
-          sessionStorage.removeItem("opsbeacon.accessToken");
           router.replace("/sign-in");
           return;
         }
@@ -120,25 +118,20 @@ export default function RepositoriesPage() {
   );
 
   useEffect(() => {
-    const token = sessionStorage.getItem("opsbeacon.accessToken");
     const timer = window.setTimeout(() => {
-      void loadRepositories(token ?? undefined);
+      void loadRepositories();
     }, 0);
     return () => window.clearTimeout(timer);
   }, [loadRepositories, router]);
 
   async function connectGitHub() {
-    const token = sessionStorage.getItem("opsbeacon.accessToken");
     setError("");
     setIsConnecting(true);
     try {
-      const response = await apiRequest<InstallResponse>("/api/github/install", {
-        ...(token ? { accessToken: token } : {}),
-      });
+      const response = await apiRequest<InstallResponse>("/api/github/install");
       window.location.assign(response.data.url);
     } catch (requestError) {
       if (requestError instanceof ApiRequestError && requestError.statusCode === 401) {
-        sessionStorage.removeItem("opsbeacon.accessToken");
         router.replace("/sign-in");
         return;
       }
@@ -152,7 +145,6 @@ export default function RepositoriesPage() {
   }
 
   async function scanRepository(repositoryId: string) {
-    const token = sessionStorage.getItem("opsbeacon.accessToken");
     setError("");
     setScanningRepositoryId(repositoryId);
     try {
@@ -160,7 +152,6 @@ export default function RepositoriesPage() {
         `/api/github/repositories/${encodeURIComponent(repositoryId)}/scans`,
         {
           method: "POST",
-          ...(token ? { accessToken: token } : {}),
         },
       );
       setRepositories((current) =>
@@ -172,7 +163,6 @@ export default function RepositoriesPage() {
       );
     } catch (requestError) {
       if (requestError instanceof ApiRequestError && requestError.statusCode === 401) {
-        sessionStorage.removeItem("opsbeacon.accessToken");
         router.replace("/sign-in");
         return;
       }
@@ -183,14 +173,10 @@ export default function RepositoriesPage() {
   }
 
   async function signOut() {
-    const token = sessionStorage.getItem("opsbeacon.accessToken");
-
     try {
       await apiRequest("/api/auth/logout", {
         method: "POST",
-        ...(token ? { accessToken: token } : {}),
       });
-      sessionStorage.removeItem("opsbeacon.accessToken");
       router.replace("/sign-in");
     } catch (requestError) {
       setError(requestError instanceof Error ? requestError.message : "Unable to sign out.");
