@@ -3,10 +3,6 @@ import app from "./app.js";
 import { env } from "./config/env.js";
 import { initTelegramBot } from "./telegram/index.js";
 
-const unusedVariable = "test";
-
-console.log("ESLint testing");
-
 async function startServer() {
   const server = app.listen(env.port, () => {
     console.log(`Backend running on http://localhost:${env.port}`);
