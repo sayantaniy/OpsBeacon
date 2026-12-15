@@ -75,6 +75,26 @@ The main folder layout is:
     `dist/server.js` from the build.
 -   `npm test` runs the repository scanner tests with `tsx --test`.
 
+### Browser authentication
+
+-   Password login and Google/GitHub OAuth issue the access token in the
+    backend's HttpOnly `opsbeacon_access_token` cookie. The browser
+    frontend must not read or store access tokens in `sessionStorage` or
+    `localStorage`, or add bearer-token headers.
+-   `client/lib/api.ts` sends API requests with credentials so the
+    browser includes the cookie. The backend authentication middleware
+    validates that cookie and also supports bearer tokens for other
+    clients.
+-   The OAuth provider redirect URIs must point to the backend routes:
+    `/api/auth/google/callback` and `/api/auth/github/callback`. The
+    backend handles the callback and redirects successful sign-ins to
+    `CLIENT_URL/repositories`.
+-   Local callback URIs use the backend origin, for example
+    `http://localhost:8000/api/auth/google/callback` and
+    `http://localhost:8000/api/auth/github/callback`. Production provider
+    settings and server environment values must use matching deployed
+    backend URLs; do not assume they are configured or verified.
+
 ## 4. Existing GitHub Integration
 
 The project has a GitHub App named **Ops Beacon**. Its live installation
@@ -257,6 +277,8 @@ Security is a core product principle.
 -   Keep secrets and private keys on the backend.
 -   Never send private keys, access tokens, or secret environment values
     to the frontend.
+-   Keep browser authentication tokens in HttpOnly cookies; do not
+    expose them to frontend JavaScript or browser-readable storage.
 -   Never commit `.env` files, `.pem` files, SSH private keys, or
     credentials.
 -   Validate and authorize every request that accesses a user's
@@ -324,7 +346,8 @@ or running commands.
 
 A sensible sequence, subject to the actual repository state:
 
-1.  Reconcile and verify Google/GitHub OAuth callback behavior.
+1.  Verify that Google/GitHub provider callback URLs match the backend
+    routes in each environment.
 2.  Reconcile Prisma migration history and verify fresh/existing database
     migration paths.
 3.  Stabilize and expand repository detail and scan result views.

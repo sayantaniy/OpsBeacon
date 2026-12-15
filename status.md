@@ -1,52 +1,123 @@
 # Ops Beacon Status
 
-Last updated: 2026-12-12
+Last updated: 2026-12-15
 
-## Implemented
+This status reflects the checked-in source code. It does not confirm that
+provider credentials, databases, GitHub installations, CI runs, or deployed
+infrastructure are currently configured or healthy.
 
-- Next.js landing page, sign-in/sign-up UI, OAuth callback pages, and repository scanner UI.
-- Express 5 backend with health, authentication, GitHub App, repository, scan, and Telegram modules.
-- Email/password registration and login with bcrypt password hashes and JWT access tokens.
-- Google OAuth handlers with state, nonce, ID-token verification, verified-email checks, and user linking.
-- GitHub OAuth handlers with state, code exchange, primary-email lookup, and user linking.
-- Logout with token-version invalidation and `/api/auth/me` for the current authenticated user.
-- PostgreSQL with Prisma 7 and `@prisma/adapter-pg`.
-- User-linked GitHub App installations and database-backed, short-lived installation state.
-- Authenticated repository listing and repository scan APIs.
-- Repository metadata persistence and per-repository scan history.
-- Rule-based scanner for languages, frameworks, dependencies, package managers, Docker, Compose, Kubernetes, Helm, Terraform, CI, cloud SDKs, databases, and observability configuration.
-- Project profile extraction from `package.json` and README content: project kind, purpose, runtime, scripts, entry points, dependencies, keywords, and README summary.
-- Telegram bot startup, private-owner command handling, in-memory service snapshots, and alert publication.
+## Implemented in Code
 
-## Partially Implemented
+- Next.js landing page, email/password sign-up and sign-in pages, and a
+  repository page that lists authorized repositories and saved scan results.
+- Express API with registration, login, Google/GitHub OAuth, logout, current-user,
+  health, GitHub installation, repository, scan, and Prometheus metrics routes.
+- Email/password authentication using bcrypt and JWTs. Password login sets the
+  access token in an HttpOnly cookie; the browser frontend sends cookies and does
+  not read or store access tokens.
+- Google OAuth state and nonce checks, ID-token verification, verified-email
+  checks, and user linking/creation.
+- GitHub OAuth state validation, authorization-code exchange, verified primary
+  email lookup, and user linking/creation.
+- GitHub App installation flow with short-lived, hashed one-time state associated
+  with the initiating user. The backend verifies the installation belongs to the
+  configured App and prevents linking another user's installation.
+- Repository listing scoped to a user's GitHub App installations. Repository
+  metadata is upserted, and repository ownership is checked before scanning or
+  reading scan history.
+- Rule-based GitHub repository scanning. It reads a capped repository tree and
+  selected manifests through the GitHub API; it does not clone the repository or
+  persist source or manifest contents. Results and scan history are stored in
+  PostgreSQL.
+- Project-profile extraction from available `package.json` and README metadata.
+- Prisma models for users, GitHub installations and installation state,
+  repositories, and repository scans.
+- `/health` response and `/metrics` endpoint for default Node.js process metrics.
+- CI workflow configuration for frontend lint/build and backend lint/tests/build.
 
-- OAuth callbacks: backend callbacks set HttpOnly access-token cookies and can redirect to `/repositories`, while the frontend callback pages also contain JSON access-token handling. Callback URLs and response style should remain consistent in each environment.
-- Authentication: refresh-token and session rotation flows are not implemented.
-- Repository scanning: detector and manifest coverage are limited, with repository tree and manifest limits enforced.
-- Telegram monitoring: alerts exist in memory, but there is no external telemetry collector or database-backed alert history.
-- Dashboard: repository and scan views exist, but broader deployment and integration views are not built.
-- Prisma migration history: migration overlap and deployment order must be reconciled, especially duplicate `isEmailVerified` changes across migration files.
+## Demonstrations, Not Live Product Features
 
-## Not Implemented Yet
+- The landing-page integration preview uses sample paths and local-only
+  authorization toggles; it is not connected to a user's repository or provider
+  accounts. `client/lib/stackScanner.ts` powers this preview, not the backend's
+  live repository scan endpoint.
+- The dashboard showcase displays hardcoded metrics and incident evidence. Its
+  approve/reject buttons only change local UI state; they do not execute an
+  operational action or call an API.
+- The Three.js hero is interactive visual artwork, not an infrastructure
+  topology view.
 
-- GitHub webhook receiver and signature verification.
-- Deployment and build event tracking.
-- Logs, metrics, monitoring, cloud-cost visibility, and incident correlation.
-- AI incident copilot.
-- Approved operational actions such as restart or rollback.
+## Partially Implemented or Requires Verification
+
+- OAuth routes are implemented, but Google/GitHub provider-console callback
+  URLs and deployed environment values have not been live-verified. They must
+  match the backend callback routes:
+  `http://localhost:8000/api/auth/google/callback` and
+  `http://localhost:8000/api/auth/github/callback` locally.
+- The server requires JWT, Google OAuth, and GitHub App environment values;
+  database-backed operations require `DATABASE_URL`. GitHub OAuth App and
+  Telegram values are optional until those features are used. No live
+  credentials or provider connections are verified by this status.
+- Repository detection is rule-based and has bounded coverage: up to 10,000
+  tree entries, 30 selected manifests, and 64 KiB per manifest. Technology
+  detections are repository evidence only; they do not establish that a service
+  is connected, deployed, or healthy.
+- Basic process metrics are exposed, but there are no collectors for cloud,
+  database, deployment, or application telemetry. The Prometheus config still
+  contains a placeholder target.
+- The optional private Telegram bot supports status/help commands and can send
+  alert transitions. Snapshots are kept in process memory, and no integration
+  currently publishes live service telemetry to it.
+- Authentication has no refresh-token or session-rotation flow. The backend
+  middleware still accepts bearer tokens for non-browser clients; the frontend
+  uses the HttpOnly-cookie flow.
+- Prisma migration history needs reconciliation before applying migrations to a
+  database: both the repository-scanner and Google-auth migrations add
+  `isEmailVerified`, and the latter does not guard against the column already
+  existing. Database-specific migration state must be checked before deployment.
+- The README contains older API, architecture, and authentication instructions
+  that conflict with current cookie authentication and protected routes; those
+  sections need reconciliation.
+
+## Not Implemented
+
+- GitHub webhook receiver and signature verification; event subscriptions alone
+  do not deliver events to this application.
+- Workflow/deployment event tracking, deployment history, and rollback APIs.
+- Live cloud, container, database, log, monitoring, or cloud-cost integrations.
+- Incident correlation service or backend AI copilot.
+- Approval-gated operational actions and their audit trail.
+- Organization/team accounts and role-based access control.
 - Production AWS EC2 deployment.
 
-## Intended Sequence
+## Codebase Scaffolding and Test Coverage
 
-1. Reconcile and verify Google/GitHub OAuth callback behavior.
-2. Reconcile Prisma migration history and verify fresh/existing database migration paths.
-3. Stabilize and expand repository detail and scan-result views.
-4. Expand scanner manifest and framework coverage.
-5. Add GitHub webhooks and deployment event tracking.
-6. Add logs, metrics, monitoring, and cloud-cost data.
-7. Add incident correlation and the AI incident copilot.
-8. Add approval-gated operational actions and audit trails.
+- `server/src/config/redis.ts`, `server/src/middlewares/validate.middleware.ts`,
+  and `server/Dockerfile` are empty. The logger configuration is commented out;
+  `server/src/middlewares/notfound.ts` is not mounted in the Express app.
+- `client/components/Navbar.tsx` is a placeholder; the landing page uses
+  `client/components/SiteHeader.tsx`.
+- Automated backend tests currently cover the repository scanner only; there
+  are no auth, OAuth, GitHub API, Telegram, or route integration tests.
+- The available backend test suite was run during this update: 4 scanner tests
+  passed.
+- `/metrics` is mounted without application authentication; restrict access at
+  the network or proxy layer if it is exposed in a deployed environment.
+
+## Intended Next Steps
+
+1. Reconcile the stale README API/authentication instructions.
+2. Verify OAuth provider callback URLs and runtime environment values.
+3. Reconcile migration history against each target database before deployment.
+4. Expand scanner manifest and framework coverage and add focused tests.
+5. Add webhook delivery handling and deployment event tracking.
+6. Add telemetry integrations and durable monitoring/incident history.
+7. Implement the incident copilot separately from demo content.
+8. Add approval-gated operational actions and audit trails only after the
+   authorization and approval model is defined.
 
 ## Infrastructure Note
 
-An AWS EC2 instance named `opsbeaconbackend` may be used later, but the backend is not currently deployed or connected to it. No remote deployment or runtime health should be claimed until the server is configured and verified.
+An AWS EC2 instance named `opsbeaconbackend` may be used later, but the backend
+is not currently verified as deployed or connected to it. Do not claim remote
+deployment or runtime health without a live configuration check.
