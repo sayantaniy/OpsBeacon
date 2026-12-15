@@ -229,7 +229,11 @@ Actual credentials must never be included in documentation, frontend code, or co
 
 Configure the GitHub App **Setup URL** to `http://localhost:8000/api/github/callback` during local development. Use the deployed backend callback URL in the GitHub App settings for production. The user-facing installation flow requires `GITHUB_APP_SLUG`; do not configure a global `GITHUB_INSTALLATION_ID`.
 
-For GitHub sign-in, set `GITHUB_OAUTH_CLIENT_ID` and `GITHUB_OAUTH_CLIENT_SECRET` from a GitHub OAuth App. Set `GITHUB_OAUTH_REDIRECT_URI` and the OAuth App's authorization callback URL to `http://localhost:3000/auth/github/callback` for local development. The client callback sends the authorization response to the backend, which validates state, exchanges the code, and returns the Ops Beacon access token.
+For Google sign-in, set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`, and register `http://localhost:8000/api/auth/google/callback` as the authorized redirect URI. Set `GOOGLE_REDIRECT_URI` to that same backend URL.
+
+For GitHub sign-in, set `GITHUB_OAUTH_CLIENT_ID` and `GITHUB_OAUTH_CLIENT_SECRET` from a GitHub OAuth App. Set `GITHUB_OAUTH_REDIRECT_URI` and the OAuth App's authorization callback URL to `http://localhost:8000/api/auth/github/callback` for local development. The backend validates the OAuth response, sets an HttpOnly access-token cookie, then redirects the browser to the frontend repositories page. In production, register the corresponding deployed backend callback URLs with Google and GitHub.
+
+The frontend does not read or store access tokens. API requests send credentials so the browser includes the backend's HttpOnly cookie.
 
 After changing Prisma schema, create a migration against a development database or Neon development branch:
 

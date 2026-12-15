@@ -7,11 +7,6 @@ import GitHubOAuthButton from "../../../components/GitHubOAuthButton";
 import GoogleOAuthButton from "../../../components/GoogleOAuthButton";
 import { apiRequest } from "../../../lib/api";
 
-interface LoginResponse {
-  success: boolean;
-  data: { accessToken: string };
-}
-
 export default function SignInPage() {
   const router = useRouter();
   const [email, setEmail] = useState("");
@@ -24,11 +19,10 @@ export default function SignInPage() {
     setError("");
     setIsSubmitting(true);
     try {
-      const response = await apiRequest<LoginResponse>("/api/auth/login", {
+      await apiRequest("/api/auth/login", {
         method: "POST",
         body: JSON.stringify({ email, password }),
       });
-      sessionStorage.setItem("opsbeacon.accessToken", response.data.accessToken);
       router.push("/repositories");
     } catch (requestError) {
       setError(requestError instanceof Error ? requestError.message : "Unable to sign in.");

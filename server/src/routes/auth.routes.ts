@@ -12,6 +12,7 @@ import {
 import { registerSchema } from "../validators/auth.validator.js";
 import { authenticate } from "../middlewares/auth.middleware.js";
 import { rateLimit } from "express-rate-limit";
+import { ACCESS_TOKEN_COOKIE_NAME, ACCESS_TOKEN_COOKIE_OPTIONS } from "../config/jwt.js";
 
 const authRouter = Router();
 
@@ -50,10 +51,10 @@ authRouter.post("/login", authLimiter, async (req, res, next) => {
     const { email, password } = req.body;
 
     const { accessToken } = await loginUser(email, password);
+    res.cookie(ACCESS_TOKEN_COOKIE_NAME, accessToken, ACCESS_TOKEN_COOKIE_OPTIONS);
 
     res.status(200).json({
       success: true,
-      data: { accessToken },
     });
   } catch (error) {
     next(error);

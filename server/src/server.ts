@@ -4,7 +4,6 @@ import { env } from "./config/env.js";
 import { initTelegramBot } from "./telegram/index.js";
 
 
-
 async function startServer() {
   const server = app.listen(env.port, () => {
     console.log(`Backend running on http://localhost:${env.port}`);
