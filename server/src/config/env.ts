@@ -38,6 +38,8 @@ export const env = {
     botToken: process.env.TELEGRAM_BOT_TOKEN?.trim(),
     ownerId: process.env.TELEGRAM_OWNER_ID?.trim(),
   },
+
+  redisUrl: requiredEnv("REDIS_URL"),
 };
 
 if (!Number.isSafeInteger(env.port) || env.port <= 0) {
