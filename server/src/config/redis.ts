@@ -1,4 +1,6 @@
 import { Redis } from "ioredis";
 import { env } from "./env.js";
 
-export const redis = new Redis(env.redisUrl);
+export function createRedisConnection(options: { maxRetriesPerRequest?: number | null } = {}) {
+  return new Redis(env.redisUrl, options);
+}
