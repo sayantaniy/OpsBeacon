@@ -615,6 +615,50 @@ During the initial startup attempt, the backend returned:
 Missing required environment variable: GITHUB_APP_ID
 ```
 
+## 14.4 Local Redis for BullMQ Repository Scans
+
+BullMQ and Redis are planned for background repository scans, but are not
+implemented yet. The current scan endpoint still performs the scan during the
+HTTP request, so Redis is not currently required to run the application.
+
+When BullMQ support is added, each developer can run Redis locally without
+Dockerizing the frontend or backend:
+
+1. Install and start Docker Desktop.
+2. From the repository root, start a local Redis container:
+
+   ```powershell
+   docker run --name opsbeacon-redis -p 127.0.0.1:6379:6379 -d redis:7-alpine
+   ```
+
+   Run this once. On later development sessions, start the existing container
+   with `docker start opsbeacon-redis`. Stop it with
+   `docker stop opsbeacon-redis`.
+3. Verify Redis is responding:
+
+   ```powershell
+   docker exec opsbeacon-redis redis-cli ping
+   ```
+
+   The expected response is `PONG`.
+4. Set this in the local backend environment file (`server/.env`):
+
+   ```env
+   REDIS_URL=redis://127.0.0.1:6379
+   ```
+
+   Keep `.env` files and real credentials out of Git. Each developer must
+   configure their own environment and database connection.
+5. Start the backend and frontend using their normal development commands.
+   Once the BullMQ worker is implemented, start it in a separate terminal as
+   well; its development script will be documented when it exists.
+
+`127.0.0.1` is the loopback address, also called `localhost`. It means “this
+same computer,” not your public or local-network IP address. The port mapping
+above lets applications running directly on your computer connect to the
+Redis container. If the backend is later run inside Docker, it must connect
+over a shared Docker network using the Redis service/container name instead.
+
 ## Telegram Operations Bot
 
 The backend can run a private Telegram bot when both `TELEGRAM_BOT_TOKEN` and
@@ -783,7 +827,7 @@ This foundation will support the next major feature: a repository scanner that u
 
 The longer-term objective is to evolve Ops Beacon into a unified platform for repository analysis, deployment monitoring, infrastructure visibility, and AI-assisted incident investigation.
 
-
+..................................................................................................
 Note for self:(MKS)
 For OpsBeacon, since it isn’t deployed yet:
 
@@ -791,3 +835,18 @@ One backend server: later, Nginx or Caddy in front of Express is a reasonable se
 Multiple servers or containers: use a load balancer, such as an AWS ALB, to distribute traffic.
 Prometheus metrics: keep /metrics reachable only over a private network or restrict it at the proxy.
 One future detail: when Express is behind a proxy, configure trust proxy for the actual trusted proxy. Don’t blindly trust forwarded IP headers, or rate limiting may identify clients incorrectly. No need to set any of this up until you’re preparing deployment.
+
+
+Best first use: move repository scans to BullMQ. The scan route currently waits while it calls GitHub for repository details, the tree, and manifests, then stores the result in Postgres (repository-scanner.service.ts, github.routes.ts). That’s a natural background job: the API queues a scan and returns a job ID; a worker processes it, persists the scan, and the client can poll for status. It also gives you retries and concurrency limits for GitHub API work.
+
+Redis caching could help with GitHub repository refreshes. GET /repositories currently fetches repositories from GitHub and upserts them on every request (repository-scanner.service.ts). A short-lived, per-user or per-installation cache could reduce repeated GitHub calls. Longer term, keeping Postgres as the source of truth and refreshing it via a queued sync job may be cleaner than relying heavily on cache.
+
+Other good BullMQ candidates:
+
+GitHub webhook processing, once a verified webhook receiver is implemented.
+Periodic repository refreshes or other scheduled sync work.
+I wouldn’t cache auth/ownership checks or treat cached integration data as proof that an integration is still connected. Also, the backend currently has neither Redis nor BullMQ configured (package.json); introducing them means adding Redis configuration and a worker lifecycle alongside the server (server.ts). The existing session store uses Postgres, so there’s no need to move sessions to Redis just to get started.
+
+My recommendation: start with BullMQ for repository scans, then add caching only where GitHub refresh traffic shows it’s useful.
+
+.................................................notes for me rn.......................
